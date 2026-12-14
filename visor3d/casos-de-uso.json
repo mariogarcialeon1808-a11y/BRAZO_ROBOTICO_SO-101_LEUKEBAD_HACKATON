@@ -1,0 +1,138 @@
+{
+  "nota": "Ideas de dónde puede trabajar un robot guía que explica con la voz y con las manos. Son propuestas, no funciones probadas: solo los que llevan «Ver demo» se pueden ver en este visor, y con datos de ejemplo.",
+  "sectores": [
+    {
+      "id": "cultura",
+      "nombre": "Cultura y patrimonio",
+      "casos": [
+        { "titulo": "Museos y exposiciones", "texto": "Explica una obra señalando con el brazo el detalle del que habla, con subtítulos en su pantalla.", "demo": "museum" },
+        { "titulo": "Galerías y salas temporales", "texto": "Presenta la exposición, propone un recorrido y cuenta la historia de cada pieza." },
+        { "titulo": "Monumentos y yacimientos", "texto": "Punto de información en catedrales, castillos o ruinas: qué ver y por dónde seguir." },
+        { "titulo": "Centros de interpretación", "texto": "Explica la maqueta o el mapa de un parque natural y señala rutas, miradores y especies." },
+        { "titulo": "Acuarios y zoológicos", "texto": "Indica dónde está cada animal y cuándo hay actividades o charlas." },
+        { "titulo": "Bibliotecas", "texto": "Orienta por las secciones, explica cómo buscar en el catálogo y dónde están las salas de estudio." }
+      ]
+    },
+    {
+      "id": "ciencia",
+      "nombre": "Ciencia y divulgación",
+      "casos": [
+        { "titulo": "Planetarios y observatorios", "texto": "Señala estrellas y constelaciones con un puntero láser mientras las explica.", "demo": "astro" },
+        { "titulo": "Museos de ciencia", "texto": "Explica experimentos y maquetas señalando cada parte mientras funcionan." },
+        { "titulo": "Ferias y semanas de la ciencia", "texto": "Atrae al público, cuenta cómo funciona él mismo y responde preguntas." },
+        { "titulo": "Visitas a laboratorios", "texto": "Presenta el centro de investigación y señala los equipos sin que nadie tenga que tocarlos." }
+      ]
+    },
+    {
+      "id": "educacion",
+      "nombre": "Educación",
+      "casos": [
+        { "titulo": "Recepción de una facultad", "texto": "Recibe a quien entra en el hall, gira la vista por el hall y señala la secretaría, la exposición, los planos o la salida; para las aulas, su pantalla hace un recorrido virtual con fotos reales de la ruta.", "demo": "hall" },
+        { "titulo": "Campus universitario", "texto": "Responde sobre edificios y servicios: marca el edificio en el mapa de su pantalla y señala la salida del hall en su dirección.", "demo": "uni" },
+        { "titulo": "Jornadas de puertas abiertas", "texto": "Recibe a familias y futuros alumnos, presenta los estudios y guía la visita." },
+        { "titulo": "Aulas de primaria y secundaria", "texto": "Apoya al docente señalando en mapas, láminas o maquetas mientras explica." },
+        { "titulo": "Enseñanza de robótica", "texto": "El propio robot como material de clase: piezas, servos, cinemática inversa y simulación." },
+        { "titulo": "Alumnos de intercambio", "texto": "Primeras orientaciones en su idioma: trámites, horarios y dónde está cada servicio." }
+      ]
+    },
+    {
+      "id": "transporte",
+      "nombre": "Transporte y movilidad",
+      "casos": [
+        { "titulo": "Estaciones de tren y autobús", "texto": "Indica andenes, taquillas y salidas señalando el panel o la dirección real." },
+        { "titulo": "Aeropuertos", "texto": "Orienta hacia puertas de embarque, controles y recogida de equipajes, en el idioma del viajero.", "demo": "air" },
+        { "titulo": "Puertos y terminales de ferri", "texto": "Explica por dónde se embarca, los horarios y los servicios de la terminal." },
+        { "titulo": "Intercambiadores", "texto": "Explica las conexiones entre líneas y señala hacia cada salida o andén." }
+      ]
+    },
+    {
+      "id": "turismo",
+      "nombre": "Turismo y hostelería",
+      "casos": [
+        { "titulo": "Oficinas de turismo", "texto": "Recomienda rutas señalando el mapa de la ciudad y responde en el idioma del visitante." },
+        { "titulo": "Recepción de hoteles", "texto": "Indica ascensores, restaurante y salas, e informa de los horarios de cada servicio." },
+        { "titulo": "Estaciones de montaña y esquí", "texto": "Explica el mapa de pistas, remontes y rutas, y avisa del estado del día." },
+        { "titulo": "Parques temáticos", "texto": "Orienta hacia atracciones, espectáculos y servicios, y anima las colas." },
+        { "titulo": "Cruceros", "texto": "Punto de información a bordo: cubiertas, restaurantes y actividades del día." }
+      ]
+    },
+    {
+      "id": "comercio",
+      "nombre": "Comercio",
+      "casos": [
+        { "titulo": "Centros comerciales", "texto": "Dice en qué planta está cada tienda y señala hacia allí." },
+        { "titulo": "Supermercados y grandes superficies", "texto": "Indica en qué pasillo está lo que buscas." },
+        { "titulo": "Tiendas y salas de exposición", "texto": "Presenta un producto señalando cada característica mientras la explica." },
+        { "titulo": "Escaparates", "texto": "Llama la atención desde el escaparate con gestos y cuenta las novedades." }
+      ]
+    },
+    {
+      "id": "eventos",
+      "nombre": "Eventos y congresos",
+      "casos": [
+        { "titulo": "Ferias y congresos", "texto": "Localiza stands y salas, y recuerda la agenda de charlas." },
+        { "titulo": "Conciertos y recintos deportivos", "texto": "Indica accesos, gradas, aseos y guardarropa." },
+        { "titulo": "Teatros y auditorios", "texto": "Orienta hacia la sala y la fila, y explica las normas antes de entrar." },
+        { "titulo": "Stands y presentaciones de empresa", "texto": "Presenta la empresa o el producto ante grupos, con voz y gestos." }
+      ]
+    },
+    {
+      "id": "publico",
+      "nombre": "Servicios públicos y salud",
+      "casos": [
+        { "titulo": "Ayuntamientos y atención ciudadana", "texto": "Indica a qué ventanilla ir y qué documentos hay que llevar." },
+        { "titulo": "Hospitales y centros de salud", "texto": "Orienta hacia consultas, plantas y servicios. Solo orientación: nunca información médica." },
+        { "titulo": "Residencias de mayores", "texto": "Recuerda las actividades del día, orienta por el edificio y da conversación sencilla." },
+        { "titulo": "Juzgados, registros y oficinas", "texto": "Orienta por el edificio y explica los pasos de un trámite." }
+      ]
+    },
+    {
+      "id": "empresas",
+      "nombre": "Empresas e industria",
+      "casos": [
+        { "titulo": "Recepción de oficinas", "texto": "Recibe a las visitas, indica la sala de reuniones y avisa de su llegada." },
+        { "titulo": "Visitas a fábricas", "texto": "Explica el proceso señalando cada máquina y recuerda las normas de seguridad." },
+        { "titulo": "Formación del personal", "texto": "Enseña normas, rutas de evacuación y el uso de equipos con gestos." }
+      ]
+    },
+    {
+      "id": "accesibilidad",
+      "nombre": "Accesibilidad e inclusión",
+      "casos": [
+        { "titulo": "Visitantes de otros países", "texto": "Responde en el idioma en que le hablan, sin cambiar de pantalla ni de menú." },
+        { "titulo": "Personas sordas o con pérdida auditiva", "texto": "Todo lo que dice aparece en subtítulos, y los gestos ayudan a entenderlo." },
+        { "titulo": "Personas mayores o poco digitales", "texto": "Se le habla como a una persona: sin aplicaciones ni menús táctiles." },
+        { "titulo": "Personas ciegas o con baja visión", "texto": "Describe el camino con palabras y referencias (puertas, escaleras, giros), no solo señalando." },
+        { "titulo": "Lengua de signos", "texto": "Idea a estudiar: con manos de cinco dedos, como el concepto futuro, podría hacer signos sencillos." },
+        { "titulo": "Público infantil", "texto": "Un modo divulgativo con lenguaje sencillo, preguntas y pequeños juegos." }
+      ]
+    },
+    {
+      "id": "seguridad",
+      "nombre": "Seguridad y emergencias",
+      "casos": [
+        { "titulo": "Evacuación", "texto": "Señala la salida de emergencia más cercana y repite las instrucciones, siempre como apoyo a la señalización oficial." },
+        { "titulo": "Normas del recinto", "texto": "Explica a quien llega las normas de acceso, aforo o seguridad." },
+        { "titulo": "Objetos perdidos", "texto": "Indica dónde se entregan y dónde se recogen." }
+      ]
+    },
+    {
+      "id": "investigacion",
+      "nombre": "Investigación y desarrollo",
+      "casos": [
+        { "titulo": "Interacción persona-robot", "texto": "Plataforma para estudiar qué gestos se entienden mejor y cómo reacciona la gente." },
+        { "titulo": "Control de brazos con sensores", "texto": "Banco de pruebas del control del SO-101 a partir de sus sensores, primero en simulación y después en real." },
+        { "titulo": "Mejorar la señalización", "texto": "Las preguntas más repetidas, sin datos personales, muestran qué carteles faltan en un edificio." }
+      ]
+    },
+    {
+      "id": "ocio",
+      "nombre": "Ocio y comunidad",
+      "casos": [
+        { "titulo": "Gincanas y juegos de pistas", "texto": "Propone retos en museos o centros y señala dónde buscar la siguiente pista." },
+        { "titulo": "Cuentacuentos", "texto": "Cuenta historias en bibliotecas infantiles, acompañándolas con gestos." },
+        { "titulo": "Fiestas y actos locales", "texto": "Presenta el programa y señala dónde es cada actividad." }
+      ]
+    }
+  ]
+}

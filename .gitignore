@@ -27,3 +27,7 @@ config/montaje_dual*.json*
 # Imágenes de la obra e instantáneas de la cámara: datos locales, no se suben.
 obra/*
 !obra/.gitkeep
+
+# Visor 3D: fotos originales sin difuminar (caras reconocibles, licencia pendiente): solo locales.
+# Las versiones difuminadas que usa el visor estan en visor3d/assets/.
+visor3d/fotos/

@@ -2,6 +2,11 @@
 
 **Estado de desarrollo y comprobaciones actuales:** [ESTADO_ACTUAL.md](docs/ESTADO_ACTUAL.md).
 
+**Visor 3D del robot guía y propuesta de cerebro por capas** (`visor3d/`, solo
+presentación; no controla el robot): [Visor](docs/VISOR_3D.md) ·
+[Arquitectura con memoria en Obsidian (propuesta)](docs/ARQUITECTURA_CEREBRO.md) ·
+[Casos de uso](docs/CASOS_DE_USO.md).
+
 **Dos brazos reales:** selector **Ambos**, montaje medido, vista conjunta y
 saludo coordinado. [Uso y perfil vigente](docs/DOS_BRAZOS_REALES.md).
 Este perfil sustituye las limitaciones históricas de un único USB activo.

@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diagrama de casos de uso · Gesture Guide</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Cellipse cx=%2718%27 cy=%2718%27 rx=%2716%27 ry=%2710%27 fill=%27none%27 stroke=%27%23F5C518%27 stroke-width=%272.5%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* UML use case diagrams of the guide robot, one per use case of the viewer (Universidad, Museo, Astronomía, Aeropuerto): actors, use cases inside the
+   system boundary, «include», «extend» (with its condition), generalization between actors and between use cases. Each diagram is drawn from its data
+   (DG.<caso>: actors, ucs, rels) in the script at the bottom; ?check lists the lines that cross a use case. */
+:root {
+  color-scheme: dark;
+  --bg: #0E1014; --panel: rgba(22, 25, 31, 0.92); --line: rgba(236, 239, 244, 0.12); --fg: #ECEFF4; --muted: #9BA3B0; --accent: #F5C518; --accent-ink: #17140A;
+  --f-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif; --f-body: 'Inter', 'Helvetica Neue', Arial, sans-serif; --f-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}
+body.light { color-scheme: light; --bg: #F3F1EC; --panel: rgba(255, 255, 255, 0.95); --line: rgba(20, 22, 28, 0.12); --fg: #17191E; --muted: #5B626D; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; }
+.ico { display: inline-block; flex: none; }
+
+#bar { position: fixed; top: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; gap: 16px; padding: 14px 20px; background: linear-gradient(var(--bg) 60%, transparent); }
+#bar .t { min-width: 0; }
+#bar .kicker { font: 500 11.5px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+body.light #bar .kicker { color: #9A7400; }
+#bar h1 { margin: 2px 0 0; font: 800 24px/1.1 var(--f-display); font-stretch: 108%; letter-spacing: -0.01em; }
+#bar .sp { flex: 1; }
+#dgSw { display: inline-flex; gap: 2px; padding: 3px; border-radius: 11px; border: 1px solid var(--line); background: var(--panel); }
+#dgSw button { height: 30px; padding: 0 13px; border-radius: 8px; border: 0; background: transparent; color: var(--fg); font: 600 13px var(--f-body); cursor: pointer; white-space: nowrap; }
+#dgSw button:hover { background: rgba(127,127,127,.16); }
+#dgSw button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+#dgSw button:focus-visible { outline: 2px solid #8FB4FF; outline-offset: 1px; }
+.btn { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: 600 13px var(--f-body); cursor: pointer; white-space: nowrap; text-decoration: none; }
+.btn:hover { border-color: color-mix(in srgb, var(--fg) 30%, transparent); }
+.btn.cta { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+#wrap { position: fixed; inset: 0; cursor: grab; touch-action: none; }
+#wrap.drag { cursor: grabbing; }
+#wrap svg { width: 100%; height: 100%; display: block; }
+#wrap svg g:focus { outline: none; }
+#wrap svg g:focus-visible ellipse, #wrap svg g:focus-visible rect, #wrap svg g:focus-visible .fig { stroke: #8FB4FF; stroke-width: 3; }
+
+#legend { position: fixed; z-index: 3; left: 20px; bottom: 18px; display: flex; flex-wrap: wrap; gap: 6px 16px; max-width: calc(100vw - 40px - 400px); padding: 10px 14px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+#legend span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+#legend svg { flex: none; }
+#help { position: fixed; z-index: 3; right: 20px; bottom: 18px; font: 500 11.5px var(--f-mono); color: var(--muted); letter-spacing: .04em; }
+
+/* specification of the selected use case */
+#spec { position: fixed; z-index: 4; top: 76px; right: 16px; bottom: 56px; width: min(380px, calc(100vw - 32px)); box-sizing: border-box; overflow: auto; padding: 20px 22px;
+  border-radius: 18px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.35); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+#spec.closed { transform: translateX(calc(100% + 30px)); opacity: 0; pointer-events: none; }
+#spec .k { font: 500 11.5px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+#spec h2 { margin: 4px 0 10px; font: 750 22px/1.15 var(--f-display); font-stretch: 105%; }
+#spec h2 i { font-weight: 650; }
+#spec p { margin: 0 0 12px; line-height: 1.55; color: color-mix(in srgb, var(--fg) 82%, transparent); }
+#spec h3 { margin: 16px 0 6px; font: 600 11px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+#spec ol, #spec ul { margin: 0; padding-left: 20px; line-height: 1.5; color: color-mix(in srgb, var(--fg) 85%, transparent); font-size: 14px; }
+#spec li + li { margin-top: 4px; }
+#spec .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#spec .chips button { font: 600 12px var(--f-body); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
+#spec .chips button:hover { border-color: var(--accent); }
+#spec .chips b { font: 600 10.5px var(--f-mono); color: var(--muted); margin-right: 4px; letter-spacing: .04em; }
+#spec .top { display: flex; justify-content: space-between; gap: 10px; }
+#specClose { flex: none; background: transparent; border: 0; color: var(--muted); font-size: 24px; line-height: 1; cursor: pointer; padding: 2px 8px; border-radius: 8px; align-self: flex-start; }
+#specClose:hover { color: var(--fg); background: rgba(127,127,127,.15); }
+#spec .go { margin-top: 18px; }
+#spec .tagplan { display: inline-block; margin: 0 0 10px; padding: 3px 9px; border-radius: 999px; border: 1px dashed var(--accent); color: var(--accent); font: 600 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; }
+body.light #spec .tagplan { color: #8A6A00; border-color: #8A6A00; }
+#toast { position: fixed; z-index: 6; left: 50%; bottom: 70px; transform: translateX(-50%); padding: 10px 16px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font: 600 13px var(--f-body); opacity: 0; transition: opacity .25s; pointer-events: none; }
+#toast.on { opacity: 1; }
+
+/* embedded in the viewer's use-case dialog (casos-de-uso-uml.html?embed): no back link, no title (the dialog has them) */
+body.embed #back, body.embed #bar .t { display: none; }
+body.embed #bar { padding: 12px 16px; background: none; pointer-events: none; }
+body.embed #bar .btn, body.embed #dgSw { pointer-events: auto; }
+body.embed #spec { top: 62px; bottom: 16px; }
+body.embed #legend { left: 16px; bottom: 14px; }
+body.embed #help { display: none; }
+
+@media (max-width: 760px) {
+  #bar { flex-wrap: wrap; gap: 8px; } #bar h1 { font-size: 19px; } #bar .sp { display: none; } .btn span { display: none; }
+  #legend { max-width: calc(100vw - 40px); bottom: 10px; } #help { display: none; }
+  #spec { top: auto; height: 60%; bottom: 8px; right: 8px; left: 8px; width: auto; }
+  #spec.closed { transform: translateY(calc(100% + 30px)); }
+}
+</style>
+</head>
+<body>
+<header id="bar">
+  <a id="back" class="btn" href="index.html" title="Volver al visor"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Visor</span></a>
+  <div class="t"><div class="kicker" id="kick">UML · Gesture Guide</div><h1>Diagrama de casos de uso</h1></div>
+  <nav id="dgSw" role="tablist" aria-label="Caso de uso del robot"></nav>
+  <div class="sp"></div>
+  <button id="bFit" class="btn" title="Ver el diagrama entero"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Ajustar</span></button>
+  <button id="bTheme" class="btn" title="Fondo claro u oscuro"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="bThemeT">Fondo claro</span></button>
+  <button id="bSvg" class="btn cta" title="Descargar el diagrama como SVG"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span>Descargar SVG</span></button>
+</header>
+
+<div id="wrap"></div>
+
+<div id="legend" aria-label="Leyenda">
+  <span><svg width="16" height="26" viewBox="0 0 16 26" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="4" r="3.2"/><path d="M8 7.5v9M2 11h12M8 16.5l-5 8M8 16.5l5 8"/></g></svg>Actor</span>
+  <span><svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true"><ellipse cx="17" cy="9" rx="15.5" ry="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Caso de uso</span>
+  <span><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><path d="M1 5h32" stroke="currentColor" stroke-width="1.5"/></svg>Asociación</span>
+  <span><svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true"><path d="M1 6h36" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M31 1.5l7 4.5-7 4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>«include» / «extend»</span>
+  <span><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true"><path d="M1 7h28" stroke="currentColor" stroke-width="1.5"/><path d="M29 1.5l9 5.5-9 5.5z" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/></svg>Generalización (herencia)</span>
+  <span><i style="font-family:var(--f-display);font-style:italic">Cursiva</i> = caso abstracto</span>
+  <span><svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true"><ellipse cx="17" cy="9" rx="15.5" ry="7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3"/></svg>Propuesta (aún no está en el visor)</span>
+</div>
+<div id="help">Rueda: zoom · Arrastrar: mover · Clic en un caso de uso: su especificación</div>
+
+<aside id="spec" class="closed" aria-live="polite">
+  <div class="top"><div class="k" id="sK"></div><button id="specClose" aria-label="Cerrar">×</button></div>
+  <h2 id="sT"></h2>
+  <div id="sB"></div>
+</aside>
+<div id="toast" role="status"></div>
+
+<script>
+const EMBED = new URLSearchParams(location.search).has('embed');      // inside the viewer's dialog (an iframe)
+if (EMBED) document.body.classList.add('embed');
+
+/* ---------------- geometry (the diagram's own units) ---------------- */
+// four columns of use cases inside the boundary: 0 = what the visitor wants, 1 = what it needs («include») and its extensions,
+// 2 = deeper services and extensions, 3 = the staff's cases. Lines between cases only join neighbouring columns; the secondary
+// actors reach their cases along the free lanes between rows and columns.
+const G = { RX: 125, RY: 38, BX: 380, COL: [580, 960, 1340, 1720], Y0: 150, DY: 100, BR: 1905, AR: 2047, AL: 200, W: 2200 };
+const rowY = (r) => G.Y0 + G.DY * r;
+
+/* ---------------- shared pieces ---------------- */
+const act = (id, name, side, y, d, o = {}) => ({ id, name, side, y, d, ...o });
+const sys = (id, name, sub, y, d, o = {}) => act(id, name, 'R', y, d, { system: true, sub, ...o });
+const uc = (id, name, col, row, d, flow, o = {}) => ({ id, name, col, row, d, flow, ...o });
+const R = {
+  inc: (a, ...bs) => bs.map(b => ['include', a, b]),
+  ext: (a, b, cond, cs) => [['extend', a, b, { cond, cs }]],
+  asc: (a, ...bs) => bs.map(b => ['assoc', a, b]),
+  gen: (parent, ...kids) => kids.map(k => ['gen', k, parent]),
+  genuc: (parent, ...kids) => kids.map(k => ['genuc', k, parent]),
+};
+const COMMON = {
+  detectar: { name: 'Detectar y saludar\na quien se acerca', d: 'El robot nota que alguien se acerca, lo mira (los ojos de su pantalla le siguen) y lo saluda con la mano antes de que diga nada.',
+    flow: ['La cámara de la cabeza detecta a una persona cerca.', 'Los ojos de la pantalla se vuelven hacia ella.', 'Saluda con un brazo y una frase corta.'] },
+  entender: { name: 'Entender la pregunta\n(voz e idioma)', d: 'Pasa la voz a texto (Whisper, en local) y saca la intención, el idioma y el lugar o tema.',
+    flow: ['El micrófono recoge la pregunta.', 'Whisper la pasa a texto.', 'El servicio de IA identifica intención, idioma y lugar o tema.'] },
+  anotar: { name: 'Anotar el tema\n(sin datos personales)', d: 'El agente de memoria guarda solo de qué se ha hablado y propone notas nuevas a la bandeja de entrada.',
+    flow: ['Resume el turno en un tema.', 'Deja una propuesta en «Bandeja de entrada» de la bóveda.'] },
+  planificar: { name: 'Planificar el gesto\n(coreógrafo)', d: 'El coreógrafo (Gemini Robotics ER 2) decide qué brazo se mueve, adónde apunta y en qué palabra de la frase.',
+    flow: ['Recibe la frase y la posición del sitio o del objeto.', 'Elige el brazo más cercano y la palabra clave.', 'Devuelve el gesto para validarlo.'] },
+  seguridad: { name: 'Validar la seguridad\ndel gesto', d: 'El agente de seguridad y la capa de control revisan el gesto antes de moverse; pueden frenarlo. Solo se usan medidas de los sensores del robot.',
+    flow: ['Comprueba límites de las articulaciones y distancia a las personas.', 'Da el visto bueno o veta el gesto.'] },
+  idioma: { name: 'Responder en\notro idioma', d: 'Extiende «Responder»: el agente de idiomas traduce la respuesta y la voz cambia de idioma (inglés, alemán, francés, chino).',
+    flow: ['Se detecta el idioma de la pregunta.', 'El agente de idiomas adapta texto y tono.', 'La voz y los subtítulos salen en ese idioma.'] },
+  accesible: { name: 'Activar el modo\naccesible', plan: true, d: 'Extiende «Responder»: subtítulos más grandes y con más contraste, voz más lenta y una descripción en voz alta de lo que enseña la pantalla, para quien oye, ve o se mueve con dificultad.',
+    flow: ['Se detecta la necesidad (o el visitante la pide).', 'La pantalla cambia a letra grande y alto contraste.', 'El robot describe en voz alta lo que muestra y señala.'] },
+  valorar: { name: 'Valorar la atención', plan: true, d: 'Al terminar, la pantalla pregunta con tres caritas si la ayuda ha servido. Solo se guarda el voto, sin datos personales.',
+    flow: ['El robot pregunta si ha sido útil.', 'El visitante toca una carita.', 'Se guarda el voto junto al tema (sin datos personales).'] },
+  revisar: { name: 'Revisar propuestas\nde memoria', d: 'El personal lee lo que el robot propone en la bandeja de entrada y decide qué pasa a la bóveda.',
+    flow: ['Abre «Bandeja de entrada» en Obsidian.', 'Aprueba, edita o descarta cada propuesta.'] },
+  stats: { name: 'Consultar estadísticas\nde uso', plan: true, d: 'El personal ve cuántas consultas hubo y sobre qué temas, sin datos personales, para mejorar contenidos y señalización.',
+    flow: ['Abre el resumen de temas anotados.', 'Ve qué se pregunta más y qué no se supo contestar.', 'Decide qué contenido mejorar.'] },
+  diagnostico: { name: 'Diagnosticar el\nestado del robot', plan: true, d: 'El técnico ve de un vistazo qué servo o sensor falla y en qué postura quedó cada brazo. Complementa la calibración.',
+    flow: ['El robot hace una pasada de comprobación.', 'Muestra qué articulaciones y sensores responden.', 'El técnico decide si recalibrar o reparar.'] },
+  calibrar: { name: 'Calibrar los\nbrazos', d: 'El técnico ajusta los ceros y límites de los servos del SO-101. Los brazos reales están pendientes de prueba y calibración.',
+    flow: ['Lleva cada articulación a su referencia.', 'Guarda los límites que usará la capa de control.'] },
+  parada: { name: 'Activar la parada\nde emergencia', d: 'El técnico detiene el robot de inmediato. La parada segura funciona en el propio robot, sin red.',
+    flow: ['Pulsa la parada.', 'Los brazos se detienen en una postura segura.'] },
+  ritmo: { name: 'Adaptar al tiempo\ndisponible', plan: true, d: 'Extiende la visita: si el grupo tiene poco tiempo, el robot salta a lo esencial y dice cuánto queda.',
+    flow: ['El visitante dice cuánto tiempo tiene.', 'El robot elige las paradas imprescindibles.', 'Avisa de cuánto queda en cada una.'] },
+};
+const use = (key, col, row, o = {}) => ({ id: key, ...COMMON[key], col, row, ...o });
+const IA = (y, d) => sys('ia', 'Servicio de IA', 'Gemini', y, d || 'Actor secundario: el modelo de lenguaje que entiende la pregunta y el coreógrafo (Gemini Robotics ER 2) que planifica el gesto.');
+const VAULT = (y, sub, d) => sys('vault', 'Bóveda Obsidian', sub, y, d || 'Actor secundario: la base de conocimiento en notas Markdown enlazadas. Se consulta en cada respuesta y recibe las propuestas de memoria.');
+const TECNICO = (y) => act('tecnico', 'Técnico de\nmantenimiento', 'R', y, 'Un miembro del personal que además se ocupa del robot físico. Hereda los casos del personal.', { heir: 'personal' });
+
+/* ---------------- the four diagrams ---------------- */
+const DG = {};
+
+// ---------- Universidad: the hall of the ESI ----------
+DG.uni = {
+  tab: 'Universidad', kicker: 'UML · Gesture Guide en el hall de la ESI', name: 'Gesture Guide · robot guía del hall de la ESI',
+  actors: [
+    act('visitante', 'Visitante', 'L', 430, 'Cualquier persona que entra en el hall y se acerca al robot: estudiantes, familias, visitas. Es el actor principal.'),
+    act('alumno', 'Alumno\nnuevo', 'L', 790, 'Un visitante que aún no conoce el edificio. Hereda todo lo que puede hacer un visitante.', { heir: 'visitante' }),
+    act('internacional', 'Visitante\ninternacional', 'L', 790, 'Un visitante que no habla español (alumnos de intercambio). Hereda los casos del visitante; con él se activa «Responder en otro idioma».', { heir: 'visitante' }),
+    act('discapacidad', 'Visitante con\ndiscapacidad', 'L', 790, 'Un visitante con dificultad para oír, ver o moverse. Hereda los casos del visitante; con él se activa «Activar el modo accesible».', { heir: 'visitante' }),
+    IA(200), VAULT(300, 'memoria'),
+    act('personal', 'Personal\ndel centro', 'R', 470, 'Secretaría, conserjería o el equipo que mantiene los contenidos. Edita la bóveda, atiende los avisos y revisa lo que propone el robot.'),
+    TECNICO(850),
+  ],
+  ucs: [
+    uc('preg', 'Hacer una\npregunta', 0, 0, 'Caso abstracto: el visitante pregunta en voz alta (o tocando la pantalla) y el robot le contesta. Lo concretan sus cuatro hijos.',
+      ['El robot detecta a una persona que se acerca y la saluda (incluye «Detectar y saludar»).', 'Escucha la pregunta y la entiende (incluye «Entender la pregunta»).', 'Busca la respuesta en la bóveda (incluye «Buscar en la bóveda»).', 'Contesta con voz, subtítulos y foto (incluye «Responder»).', 'Anota el tema, sin datos personales (incluye «Anotar el tema»).'],
+      { abstract: true, pre: 'Hay una persona delante del robot.', post: 'La persona ha recibido una respuesta y el tema queda anotado.' }),
+    uc('lugar', 'Preguntar por\nun lugar', 0, 1, '«¿Dónde está la secretaría?». Hereda de «Hacer una pregunta» y además señala el sitio con el brazo.',
+      ['Se ejecuta todo «Hacer una pregunta».', 'El robot señala el sitio real con el brazo (incluye «Señalar el sitio»).', 'Si el sitio está en otra planta, enseña el recorrido virtual («extend»).', 'Si está fuera del edificio, lo marca en el mapa del campus («extend»).'], { viewer: { case: 'uni', zona: 'secretaria' } }),
+    uc('info', 'Consultar\ninformación', 0, 2, '«¿Cómo me matriculo?», «¿qué horario tiene la biblioteca?». Hereda de «Hacer una pregunta»: responde con datos de la bóveda.',
+      ['Se ejecuta todo «Hacer una pregunta».', 'La respuesta trae los datos del tema (horario, trámites, contacto) y temas relacionados.'], { viewer: { case: 'uni', tema: 'matricula' } }),
+    uc('expo', 'Pedir que explique\nla exposición', 0, 3, 'El visitante pide que le cuente la exposición sobre la evolución de las nuevas tecnologías. Hereda de «Hacer una pregunta».',
+      ['Se ejecuta todo «Hacer una pregunta».', 'El robot señala las vitrinas y explica lo que hay en ellas.'], { viewer: { case: 'uni', zona: 'exposicion' } }),
+    uc('agenda', 'Preguntar por la\nagenda del día', 0, 4, '«¿Qué hay hoy?»: charlas, jornadas de puertas abiertas, exámenes. Hereda de «Hacer una pregunta»; los datos salen de una nota de la bóveda que el personal mantiene.',
+      ['Se ejecuta todo «Hacer una pregunta».', 'El robot lee la agenda de hoy y destaca lo más próximo.', 'Si hay una sala, ofrece señalarla.'], { plan: true }),
+    uc('tactil', 'Elegir un destino en\nla pantalla táctil', 0, 5, 'Sin hablar: el visitante toca un edificio en el mapa de la pantalla del robot.',
+      ['El visitante toca un edificio del mapa.', 'El robot lo resalta, dice cómo llegar y señala la salida del hall (incluye «Señalar el sitio»).'], { viewer: { case: 'uni', tema: 'biblioteca' } }),
+    uc('ayuda', 'Pedir ayuda a\nuna persona', 0, 6, 'Cuando el robot no basta (un trámite complicado, una urgencia), el visitante pide que venga alguien.',
+      ['El visitante pide hablar con una persona.', 'El robot avisa al personal (incluye «Avisar al personal»).', 'Le dice que alguien viene y que espere junto al robot.'], { plan: true }),
+    use('valorar', 0, 7),
+    use('detectar', 1, 0),
+    use('entender', 1, 1),
+    uc('boveda', 'Buscar en la bóveda\nde conocimiento', 1, 2, 'El agente correspondiente abre la nota de la bóveda que responde a la pregunta. Si no la hay, el robot lo dice en vez de inventar.',
+      ['El orquestador elige el agente (guía o conocimiento).', 'El agente busca por enlaces, propiedades y texto.', 'Devuelve la respuesta citando la nota.']),
+    uc('responder', 'Responder con voz,\nsubtítulos y foto', 1, 3, 'El robot lo dice en voz alta y su pantalla enseña subtítulos y una foto del sitio, sincronizados palabra a palabra.',
+      ['El texto se sintetiza con marcas de palabra.', 'La pantalla muestra subtítulos y la foto.', 'Si hace falta, otro idioma o modo accesible («extend»).']),
+    use('anotar', 1, 4),
+    uc('recorrido', 'Ver el recorrido\nvirtual', 1, 5, 'Extiende «Preguntar por un lugar»: la pantalla del robot recorre con fotos reales la ruta (escaleras y pasillo de columnas).',
+      ['La cámara se acerca a la pantalla del robot.', 'Paso 1: las escaleras, con la ruta dibujada.', 'Paso 2: el pasillo de columnas hasta las aulas.'], { cond: 'el sitio está en otra planta', cs: 'otra planta', viewer: { case: 'uni', zona: 'aulas' } }),
+    uc('mapa', 'Ver el sitio en el\nmapa del campus', 1, 6, 'Extiende «Preguntar por un lugar»: la pantalla resalta el edificio en el mapa del campus y el brazo señala la salida.',
+      ['La pantalla muestra el plano con «Usted está aquí».', 'Resalta el edificio y da distancia y dirección.', 'El brazo señala las puertas de salida.'], { cond: 'el sitio está fuera del edificio', cs: 'fuera del\nedificio', viewer: { case: 'uni', tema: 'biblioteca' } }),
+    uc('senalar', 'Señalar el sitio\ncon el brazo', 1, 7, 'El brazo más cercano apunta con cinemática inversa a la posición real del sitio, en la palabra clave de la frase.',
+      ['El agente de gestos decide brazo, punto y palabra (incluye «Planificar el gesto»).', 'Se valida la seguridad del gesto (incluye «Validar la seguridad»).', 'La capa de control mueve el brazo dentro de sus límites.'], { viewer: { case: 'uni', zona: 'planos' } }),
+    uc('avisar', 'Avisar al personal', 1, 8, 'El robot manda un aviso a conserjería con el lugar donde está esperando el visitante. No envía ningún dato personal.',
+      ['Genera el aviso con el lugar y el motivo en una palabra.', 'Lo envía a la pantalla de conserjería.', 'Muestra al visitante que el aviso ha salido.'], { plan: true }),
+    use('idioma', 2, 3, { cond: 'el visitante no habla español', cs: 'no habla\nespañol' }),
+    use('accesible', 2, 4, { cond: 'necesita apoyo para oír o ver', cs: 'necesita\napoyo' }),
+    uc('compartir', 'Enviar la ruta\nal móvil', 2, 5, 'Extiende «Ver el recorrido»: la pantalla enseña un código QR con la ruta para llevársela en el móvil.',
+      ['La pantalla muestra un código QR.', 'El visitante lo escanea con su móvil.', 'La ruta se abre en el móvil.'], { plan: true, cond: 'el visitante quiere llevarse la ruta', cs: 'la quiere en\nel móvil' }),
+    use('planificar', 2, 7),
+    use('seguridad', 2, 8),
+    use('stats', 3, 1), use('revisar', 3, 2),
+    uc('editar', 'Editar contenidos\nde la bóveda', 3, 3, 'El personal actualiza horarios, lugares y textos en Obsidian, sin programar. Cada cambio queda versionado con Git.', ['Edita la nota (texto y propiedades).', 'Guarda: el robot lo usa en la siguiente pregunta.']),
+    uc('agendaEd', 'Editar la agenda\ndel día', 3, 4, 'El personal escribe las charlas y jornadas de hoy en una nota; el robot las lee al preguntar por la agenda.', ['Abre la nota «Agenda».', 'Añade, mueve o borra eventos.', 'El robot los lee en la siguiente pregunta.'], { plan: true }),
+    uc('fotos', 'Actualizar las fotos\ny el plano', 3, 5, 'El personal sustituye las fotos del hall o el mapa del campus cuando cambian (obras, nuevas aulas).', ['Sube la foto o el plano nuevo.', 'Marca el sitio en él.', 'El robot lo señala con la nueva referencia.'], { plan: true }),
+    use('diagnostico', 3, 6), use('calibrar', 3, 7), use('parada', 3, 8),
+  ],
+  rels: [
+    ...R.asc('visitante', 'preg', 'tactil', 'ayuda', 'valorar'),
+    ...R.gen('visitante', 'alumno', 'internacional', 'discapacidad'), ...R.gen('personal', 'tecnico'),
+    ...R.genuc('preg', 'lugar', 'info', 'expo', 'agenda'),
+    ...R.inc('preg', 'detectar', 'entender', 'boveda', 'responder', 'anotar'),
+    ...R.inc('lugar', 'senalar'), ...R.inc('expo', 'senalar'), ...R.inc('tactil', 'senalar'), ...R.inc('ayuda', 'avisar'),
+    ...R.ext('recorrido', 'lugar', 'el sitio está en otra planta', 'otra planta'), ...R.ext('mapa', 'lugar', 'el sitio está fuera del edificio', 'fuera del\nedificio'),
+    ...R.ext('idioma', 'responder', 'el visitante no habla español', 'no habla\nespañol'), ...R.ext('accesible', 'responder', 'necesita apoyo para oír o ver', 'necesita\napoyo'),
+    ...R.ext('compartir', 'recorrido', 'el visitante quiere llevarse la ruta', 'la quiere en\nel móvil'),
+    ...R.inc('senalar', 'planificar', 'seguridad'),
+    ...R.asc('ia', 'entender', 'planificar'), ...R.asc('vault', 'boveda', 'anotar', 'editar'),
+    ...R.asc('personal', 'avisar', 'stats', 'revisar', 'editar', 'agendaEd', 'fotos'), ...R.asc('tecnico', 'diagnostico', 'calibrar', 'parada'),
+  ],
+};
+
+// ---------- Museo ----------
+DG.museum = {
+  tab: 'Museo', kicker: 'UML · Gesture Guide en un museo', name: 'Gesture Guide · robot guía de una sala de museo',
+  actors: [
+    act('visitante', 'Visitante', 'L', 430, 'Cualquier persona que se detiene delante de una obra y se acerca al robot. Es el actor principal.'),
+    act('escolar', 'Grupo\nescolar', 'L', 790, 'Una clase en visita didáctica. Hereda todo lo que hace un visitante; lo usa sobre todo con «Jugar a busca el detalle».', { heir: 'visitante' }),
+    act('internacional', 'Visitante\ninternacional', 'L', 790, 'Un visitante que no habla español. Hereda los casos del visitante; con él se activa «Responder en otro idioma».', { heir: 'visitante' }),
+    act('discapacidad', 'Visitante con\ndiscapacidad', 'L', 790, 'Un visitante con dificultad para oír, ver o moverse. Hereda los casos del visitante; con él se activa «Activar el modo accesible».', { heir: 'visitante' }),
+    IA(200), VAULT(300, 'fichas de obras', 'Actor secundario: la base de conocimiento en notas Markdown enlazadas. Aquí guarda una ficha por obra (autor, época, técnica, detalles) y recibe las propuestas de memoria.'),
+    sys('movil', 'Móvil del visitante', 'recibe la ficha', 400, 'Actor secundario (propuesta): el teléfono del visitante, que escanea el código QR y se lleva la ficha.', { plan: true }),
+    act('personal', 'Personal\ndel museo', 'R', 580, 'Comisariado y educación del museo: escriben las fichas, diseñan las rutas y revisan lo que propone el robot.'),
+    TECNICO(950),
+  ],
+  ucs: [
+    uc('preg', 'Preguntar por\nuna obra', 0, 0, 'Caso abstracto: el visitante pregunta en voz alta por la obra que tiene delante y el robot le contesta. Lo concretan sus tres hijos.',
+      ['El robot detecta a la persona y la saluda.', 'Escucha la pregunta y la entiende.', 'Busca la ficha de la obra.', 'Contesta con voz, subtítulos y gestos.', 'Anota el tema, sin datos personales.'], { abstract: true, pre: 'Hay una obra delante y una persona junto al robot.', post: 'El visitante ha recibido la respuesta y el tema queda anotado.', viewer: { case: 'museum', demo: true } }),
+    uc('detalle', 'Preguntar por un\ndetalle del cuadro', 0, 1, '«¿Qué es eso del fondo?», «¿por dónde va el río?». Hereda de «Preguntar por una obra» y además señala el detalle con el brazo y el puntero de luz.',
+      ['Se ejecuta todo «Preguntar por una obra».', 'El robot apunta con el brazo y el haz de luz al detalle (incluye «Señalar el detalle»).', 'Si el detalle es un recorrido, sigue su trazo con la luz («extend»).', 'Si se lo piden, lo compara con otra obra («extend»).'], { viewer: { case: 'museum', demo: true } }),
+    uc('autor', 'Conocer al autor\ny su época', 0, 2, '«¿Quién lo pintó y cuándo?». Hereda de «Preguntar por una obra»: responde con la ficha de la obra y de su autor.', ['Se ejecuta todo «Preguntar por una obra».', 'La respuesta trae autor, época y corriente, y obras relacionadas.']),
+    uc('tecnica', 'Conocer la técnica\ny los materiales', 0, 3, '«¿Con qué está pintado?». Hereda de «Preguntar por una obra»: explica la técnica y cómo se restauró.', ['Se ejecuta todo «Preguntar por una obra».', 'Explica soporte, pigmentos y restauraciones de la ficha.'], { plan: true }),
+    uc('visita', 'Hacer la visita\nguiada', 0, 4, 'El robot lleva a un grupo por las obras de una ruta, una tras otra, mirando a cada obra y al público.',
+      ['El visitante elige una ruta (o la del día).', 'El robot presenta cada obra de la ruta (incluye «Presentar cada obra»).', 'Si hay poco tiempo, se acorta («extend»).'], { pre: 'Hay una ruta cargada en la bóveda.', post: 'El grupo ha visto todas las paradas de la ruta.', viewer: { case: 'museum', demo: true } }),
+    uc('quiz', 'Jugar a «busca\nel detalle»', 0, 5, 'Para niños y escolares: el robot describe un detalle y el grupo tiene que encontrarlo en el cuadro; el robot lo señala para comprobarlo.',
+      ['El robot describe un detalle sin señalarlo.', 'El grupo lo busca y lo dice.', 'El robot lo señala y celebra o da otra pista.'], { plan: true }),
+    use('valorar', 0, 6, { name: 'Valorar la visita' }),
+    use('detectar', 1, 0),
+    use('entender', 1, 1),
+    uc('ficha', 'Buscar la ficha\nde la obra', 1, 2, 'Abre la nota de la bóveda que describe la obra. Si no la hay, el robot lo dice en vez de inventar.', ['Identifica la obra por la sala y por lo que dice el visitante.', 'Busca por enlaces, propiedades y texto.', 'Devuelve la ficha citando la nota.']),
+    uc('responder', 'Responder con voz,\nsubtítulos y gestos', 1, 3, 'El robot lo dice en voz alta; su pantalla enseña subtítulos sincronizados palabra a palabra y las manos acompañan lo que cuenta.',
+      ['El texto se sintetiza con marcas de palabra.', 'La pantalla muestra los subtítulos y la palabra clave resaltada.', 'Las manos hacen el gesto (mano abierta, señalar).', 'Si hace falta, otro idioma, modo accesible o ficha al móvil («extend»).']),
+    use('anotar', 1, 4),
+    uc('senalar', 'Señalar el detalle con\nel brazo y la luz', 1, 5, 'El brazo más cercano apunta al detalle con cinemática inversa y el puntero de luz de la pinza dibuja el haz hasta la obra.',
+      ['El coreógrafo decide brazo, punto del cuadro y palabra (incluye «Planificar el gesto»).', 'Se valida la seguridad del gesto (incluye «Validar la seguridad»).', 'El brazo apunta y el haz de luz llega al detalle.'], { viewer: { case: 'museum', demo: true } }),
+    uc('trazo', 'Seguir un trazo\ncon la luz', 1, 6, 'Extiende «Preguntar por un detalle»: el haz recorre una línea de la obra (el río, un camino) mientras el robot lo cuenta.', ['El robot elige el trazo de la ficha.', 'El brazo lleva la luz de un extremo al otro.', 'La voz acompaña el recorrido.'], { cond: 'el detalle es un recorrido', cs: 'es un\nrecorrido', viewer: { case: 'museum', demo: true } }),
+    uc('comparar', 'Comparar con\notra obra', 1, 7, 'Extiende «Preguntar por un detalle»: el robot compara el detalle con otra obra de la colección y la señala si está en la sala.', ['El servicio de IA busca una obra relacionada en la bóveda.', 'El robot explica el parecido o la diferencia.', 'Señala la otra obra si está en la sala.'], { plan: true, cond: 'el visitante lo pide', cs: 'lo pide' }),
+    uc('presentar', 'Presentar cada obra\nde la ruta', 1, 8, 'Para cada parada de la ruta, el robot gira hacia la obra, la presenta y señala sus detalles principales.', ['Gira la mirada hacia la obra.', 'La presenta con la ficha.', 'Señala dos o tres detalles y pasa a la siguiente.']),
+    use('ritmo', 1, 9, { cond: 'hay poco tiempo', cs: 'poco\ntiempo' }),
+    uc('qr', 'Enviar la ficha\nal móvil', 2, 2, 'Extiende «Responder»: la pantalla enseña un código QR con la ficha de la obra para leerla después.', ['La pantalla muestra un código QR.', 'El visitante lo escanea con su móvil.', 'La ficha se abre en el móvil.'], { plan: true, cond: 'el visitante la quiere en el móvil', cs: 'la quiere en\nel móvil' }),
+    use('idioma', 2, 3, { cond: 'el visitante no habla español', cs: 'no habla\nespañol' }),
+    use('accesible', 2, 4, { cond: 'necesita apoyo para oír o ver', cs: 'necesita\napoyo' }),
+    use('planificar', 2, 5), use('seguridad', 2, 6),
+    uc('resumen', 'Resumir lo visto\nal final', 2, 8, 'Extiende «Presentar cada obra»: al acabar la ruta, el robot repasa las obras vistas y ofrece otra ruta.', ['Enumera las obras de la ruta.', 'Destaca un detalle de cada una.', 'Ofrece otra ruta o la ficha al móvil.'], { plan: true, cond: 'se acaba la ruta', cs: 'fin de\nla ruta' }),
+    uc('fichas', 'Editar las fichas\nde las obras', 3, 1, 'El personal escribe y corrige las fichas en Obsidian, sin programar. Cada cambio queda versionado con Git.', ['Abre o crea la nota de la obra.', 'Rellena autor, época, técnica y detalles con su posición en el cuadro.', 'Guarda: el robot la usa en la siguiente pregunta.']),
+    uc('rutas', 'Crear rutas\ntemáticas', 3, 2, 'El personal ordena obras en una ruta («lo esencial», «para niños», «una hora») que el robot recorre en la visita guiada.', ['Elige las obras y su orden.', 'Escribe una frase de enlace entre ellas.', 'Guarda la ruta con su duración aproximada.'], { plan: true }),
+    use('revisar', 3, 3), use('stats', 3, 4),
+    uc('temporal', 'Preparar una\nexposición temporal', 3, 5, 'El personal añade las fichas y la ruta de una exposición temporal, con sus fechas.', ['Crea las fichas de las obras nuevas.', 'Define la ruta y las fechas.', 'El robot la ofrece mientras dure la exposición.'], { plan: true }),
+    use('diagnostico', 3, 7), use('calibrar', 3, 8), use('parada', 3, 9),
+  ],
+  rels: [
+    ...R.asc('visitante', 'preg', 'visita', 'quiz', 'valorar'),
+    ...R.gen('visitante', 'escolar', 'internacional', 'discapacidad'), ...R.gen('personal', 'tecnico'),
+    ...R.genuc('preg', 'detalle', 'autor', 'tecnica'),
+    ...R.inc('preg', 'detectar', 'entender', 'ficha', 'responder', 'anotar'),
+    ...R.inc('detalle', 'senalar'), ...R.ext('trazo', 'detalle', 'el detalle es un recorrido', 'es un\nrecorrido'), ...R.ext('comparar', 'detalle', 'el visitante lo pide', 'lo pide'),
+    ...R.inc('visita', 'presentar'), ...R.ext('ritmo', 'visita', 'hay poco tiempo', 'poco\ntiempo'),
+    ...R.ext('qr', 'responder', 'el visitante la quiere en el móvil', 'la quiere en\nel móvil'), ...R.ext('idioma', 'responder', 'el visitante no habla español', 'no habla\nespañol'),
+    ...R.ext('accesible', 'responder', 'necesita apoyo para oír o ver', 'necesita\napoyo'), ...R.ext('resumen', 'presentar', 'se acaba la ruta', 'fin de\nla ruta'),
+    ...R.inc('senalar', 'planificar', 'seguridad'),
+    ...R.asc('ia', 'entender', 'planificar', 'comparar'), ...R.asc('vault', 'ficha', 'anotar', 'fichas'), ...R.asc('movil', 'qr'),
+    ...R.asc('personal', 'fichas', 'rutas', 'revisar', 'stats', 'temporal'), ...R.asc('tecnico', 'diagnostico', 'calibrar', 'parada'),
+  ],
+};
+
+// ---------- Astronomía ----------
+DG.astro = {
+  tab: 'Astronomía', kicker: 'UML · Gesture Guide en un planetario', name: 'Gesture Guide · robot guía de un planetario',
+  actors: [
+    act('visitante', 'Visitante', 'L', 430, 'Cualquier persona que mira la cúpula y se acerca al robot. Es el actor principal.'),
+    act('escolar', 'Grupo\nescolar', 'L', 790, 'Una clase en visita didáctica. Hereda todo lo que hace un visitante; lo usa sobre todo con «Jugar a encuentra la constelación».', { heir: 'visitante' }),
+    act('aficionado', 'Aficionado a la\nastronomía', 'L', 790, 'Un visitante con conocimientos que pregunta por estrellas concretas y cúmulos. Hereda los casos del visitante.', { heir: 'visitante' }),
+    act('bajavision', 'Visitante con\nbaja visión', 'L', 790, 'Un visitante que ve mal la carta del cielo. Hereda los casos del visitante; con él se activa «Activar el modo accesible».', { heir: 'visitante' }),
+    IA(200), VAULT(300, 'fichas del cielo', 'Actor secundario: la base de conocimiento en notas Markdown enlazadas. Aquí guarda una ficha por constelación, estrella o cúmulo, y recibe las propuestas de memoria.'),
+    sys('catalogo', 'Catálogo estelar', 'posiciones y efemérides', 400, 'Actor secundario: las coordenadas de las estrellas y la hora sideral con las que se coloca cada astro en la cúpula. En el visor son datos de ejemplo fijos; un servicio real daría el cielo de cada noche.'),
+    act('personal', 'Personal del\nplanetario', 'R', 560, 'Divulgadores y técnicos del planetario: escriben las fichas del cielo, preparan sesiones y revisan lo que propone el robot.'),
+    TECNICO(930),
+  ],
+  ucs: [
+    uc('preg', 'Preguntar por\nun astro', 0, 0, 'Caso abstracto: el visitante pregunta por un astro del cielo y el robot lo señala con el láser mientras contesta. Lo concretan sus tres hijos.',
+      ['El robot detecta a la persona y la saluda.', 'Escucha la pregunta y la entiende.', 'Busca la ficha del astro.', 'Contesta con voz, subtítulos y la carta del cielo.', 'Anota el tema, sin datos personales.'], { abstract: true, pre: 'La cúpula muestra el cielo y hay una persona junto al robot.', post: 'El astro ha sido señalado y explicado.', viewer: { case: 'astro', sky: 'orion' } }),
+    uc('constel', 'Preguntar por una\nconstelación', 0, 1, '«¿Qué es ese cinturón de tres estrellas?». Hereda de «Preguntar por un astro»: Orión, la Osa Mayor, Casiopea.', ['Se ejecuta todo «Preguntar por un astro».', 'El robot dibuja su figura en la carta y la señala con el láser.'], { viewer: { case: 'astro', sky: 'orion' } }),
+    uc('estrella', 'Preguntar por\nuna estrella', 0, 2, '«¿Cuál es la más brillante?». Hereda de «Preguntar por un astro»: Sirio, la Estrella Polar.', ['Se ejecuta todo «Preguntar por un astro».', 'El robot marca la estrella y dice qué la hace especial.'], { viewer: { case: 'astro', sky: 'sirio' } }),
+    uc('cumulo', 'Preguntar por un\ncúmulo', 0, 3, '«¿Qué es esa mancha de estrellitas?». Hereda de «Preguntar por un astro»: las Pléyades.', ['Se ejecuta todo «Preguntar por un astro».', 'El robot señala el cúmulo y explica qué es.'], { viewer: { case: 'astro', sky: 'pleyades' } }),
+    uc('tactil', 'Elegir un astro en\nla carta táctil', 0, 4, 'Sin hablar: el visitante toca una constelación o estrella en la carta del cielo de la pantalla del robot.', ['El visitante toca un astro de la carta.', 'La carta lo resalta y el robot lo señala con el láser (incluye «Señalar el astro»).'], { viewer: { case: 'astro', sky: 'osa' } }),
+    uc('noche', 'Ver el cielo\nde esta noche', 0, 5, 'La cúpula y la carta de la pantalla enseñan el cielo con sus constelaciones. En el visor es una noche de invierno fija, vista desde 46° N.', ['El robot muestra el cielo en la cúpula y en su pantalla.', 'Calcula dónde está cada astro (incluye «Calcular el cielo de la noche»).'], { viewer: { case: 'astro' } }),
+    uc('sesion', 'Seguir una sesión\nguiada', 0, 6, 'El robot guía una pequeña sesión: Orión, Sirio y la Osa Mayor hasta la Polar, uno detrás de otro.', ['El robot saluda y presenta la sesión.', 'Presenta cada astro del guion (incluye «Presentar los astros»).', 'Termina preguntando qué astro quieren ver.'], { pre: 'Hay una sesión preparada (el guion del invierno).', post: 'El público ha visto los astros de la sesión.', viewer: { case: 'astro', demo: true } }),
+    uc('quiz', 'Jugar a «encuentra\nla constelación»', 0, 7, 'Para escolares: el robot dice cómo es una constelación y el grupo la busca en la cúpula; el robot la señala para comprobarlo.', ['El robot describe una constelación por su forma.', 'El grupo la busca y la nombra.', 'El robot la señala con el láser y da otra pista si falla («extend»).'], { plan: true }),
+    use('valorar', 0, 8, { name: 'Valorar la sesión' }),
+    use('detectar', 1, 0),
+    use('entender', 1, 1),
+    uc('ficha', 'Buscar la ficha\ndel astro', 1, 2, 'Abre la nota de la bóveda que describe el astro (nombre, tipo, dónde buscarlo). Si no la hay, el robot lo dice en vez de inventar.', ['Identifica el astro por lo que dice el visitante.', 'Busca por enlaces, propiedades y texto.', 'Devuelve la ficha citando la nota.']),
+    uc('responder', 'Responder con voz,\nsubtítulos y carta', 1, 3, 'El robot lo dice en voz alta; su pantalla enseña subtítulos sincronizados palabra a palabra y la carta del cielo con el astro resaltado.', ['El texto se sintetiza con marcas de palabra.', 'La pantalla muestra los subtítulos y la carta.', 'Si hace falta, otro idioma, modo accesible o leyenda («extend»).']),
+    use('anotar', 1, 4),
+    uc('laser', 'Señalar el astro con\nel láser verde', 1, 5, 'El brazo más cercano apunta a la posición del astro en la cúpula; el haz verde llega hasta ella y un punto marca el sitio.', ['El coreógrafo decide brazo y astro (incluye «Planificar el gesto»).', 'Se valida la seguridad del gesto (incluye «Validar la seguridad»).', 'El brazo apunta, el haz verde llega a la cúpula y la carta resalta el astro (incluye «Resaltar el astro»).'], { viewer: { case: 'astro', sky: 'orion' } }),
+    uc('calcular', 'Calcular el cielo\nde la noche', 1, 6, 'Con la latitud del lugar y la hora sideral coloca cada astro en la cúpula. En el visor la hora está fijada (una noche de invierno).', ['Toma la lista de astros con sus coordenadas.', 'Las convierte a altura y rumbo con la latitud y la hora sideral.', 'Los coloca en la cúpula y en la carta.'], { viewer: { case: 'astro' } }),
+    uc('presentar', 'Presentar los astros\nde la sesión', 1, 7, 'Para cada astro del guion, el robot lo señala con el láser y dice una frase.', ['Pasa al siguiente astro del guion.', 'Lo señala con el láser.', 'Dice la frase y resalta la palabra clave.'], { viewer: { case: 'astro', demo: true } }),
+    use('ritmo', 1, 8, { name: 'Adaptar la sesión al\ntiempo disponible', cond: 'hay poco tiempo', cs: 'poco\ntiempo' }),
+    uc('pista', 'Dar una pista', 1, 9, 'Extiende «Jugar a encuentra la constelación»: el robot da una pista más (una estrella brillante cercana, su forma).', ['El robot dice una pista nueva.', 'Si sigue sin acertar, señala la zona del cielo.'], { plan: true, cond: 'el grupo no acierta', cs: 'no acierta' }),
+    uc('leyenda', 'Contar la leyenda\ndel astro', 2, 2, 'Extiende «Responder»: el robot cuenta el mito de la constelación, tomado de su ficha.', ['Lee la leyenda de la ficha.', 'La cuenta con voz y gestos.', 'La carta dibuja la figura mientras tanto.'], { plan: true, cond: 'el visitante la pide', cs: 'la pide' }),
+    use('idioma', 2, 3, { cond: 'el visitante no habla español', cs: 'no habla\nespañol' }),
+    use('accesible', 2, 4, { cond: 'necesita apoyo para oír o ver', cs: 'necesita\napoyo' }),
+    uc('resaltar', 'Resaltar el astro\nen la carta', 2, 5, 'La carta del cielo de la pantalla dibuja la figura del astro y su nombre, en la misma palabra en que el robot lo señala.', ['Localiza el astro en la carta.', 'Dibuja la figura y el nombre.', 'Mantiene el resaltado mientras dure la frase.'], { viewer: { case: 'astro', sky: 'orion' } }),
+    uc('girar', 'Girar la vista hasta\nel astro', 2, 6, 'Extiende «Señalar el astro»: la vista del cielo gira para dejar el astro delante del visitante.', ['Calcula cuánto hay que girar.', 'Gira la vista con suavidad.', 'El láser vuelve a apuntar al astro.'], { plan: true, cond: 'el astro está fuera de la vista', cs: 'fuera de\nla vista' }),
+    use('planificar', 2, 7), use('seguridad', 2, 8),
+    uc('fichas', 'Editar las fichas\ndel cielo', 3, 1, 'El personal escribe y corrige las fichas de constelaciones, estrellas y cúmulos en Obsidian, sin programar.', ['Abre o crea la nota del astro.', 'Rellena tipo, dónde buscarlo y leyenda.', 'Guarda: el robot la usa en la siguiente pregunta.']),
+    uc('sesiones', 'Preparar una sesión\nguiada', 3, 2, 'El personal ordena los astros de una sesión (cielo de invierno, de verano, para niños) con una frase para cada uno.', ['Elige los astros y su orden.', 'Escribe la frase de cada uno.', 'Guarda la sesión con su duración aproximada.'], { plan: true }),
+    uc('actcat', 'Actualizar el catálogo\nde astros', 3, 3, 'El personal añade astros nuevos o corrige coordenadas del catálogo que alimenta la cúpula.', ['Añade el astro con sus coordenadas.', 'Comprueba que aparece en su sitio.', 'Enlaza su ficha.'], { plan: true }),
+    use('revisar', 3, 4), use('stats', 3, 5),
+    uc('alinear', 'Alinear el puntero\nláser', 3, 6, 'El técnico comprueba que el haz verde cae donde apunta el brazo y corrige la desviación.', ['Apunta a un punto de la cúpula.', 'Compara dónde cae el haz.', 'Guarda la corrección.'], { plan: true }),
+    use('calibrar', 3, 7), use('parada', 3, 8),
+  ],
+  rels: [
+    ...R.asc('visitante', 'preg', 'tactil', 'noche', 'sesion', 'quiz', 'valorar'),
+    ...R.gen('visitante', 'escolar', 'aficionado', 'bajavision'), ...R.gen('personal', 'tecnico'),
+    ...R.genuc('preg', 'constel', 'estrella', 'cumulo'),
+    ...R.inc('preg', 'detectar', 'entender', 'ficha', 'responder', 'anotar'),
+    ...R.inc('constel', 'laser'), ...R.inc('estrella', 'laser'), ...R.inc('cumulo', 'laser'), ...R.inc('tactil', 'laser'),
+    ...R.inc('noche', 'calcular'), ...R.inc('sesion', 'presentar'), ...R.ext('ritmo', 'sesion', 'hay poco tiempo', 'poco\ntiempo'), ...R.ext('pista', 'quiz', 'el grupo no acierta', 'no acierta'),
+    ...R.ext('leyenda', 'responder', 'el visitante la pide', 'la pide'), ...R.ext('idioma', 'responder', 'el visitante no habla español', 'no habla\nespañol'), ...R.ext('accesible', 'responder', 'necesita apoyo para oír o ver', 'necesita\napoyo'),
+    ...R.inc('laser', 'resaltar'), ...R.ext('girar', 'laser', 'el astro está fuera de la vista', 'fuera de\nla vista'), ...R.inc('laser', 'planificar', 'seguridad'),
+    ...R.asc('ia', 'entender', 'planificar'), ...R.asc('vault', 'ficha', 'anotar', 'fichas'), ...R.asc('catalogo', 'calcular'),
+    ...R.asc('personal', 'fichas', 'sesiones', 'actcat', 'revisar', 'stats'), ...R.asc('tecnico', 'alinear', 'calibrar', 'parada'),
+  ],
+};
+
+// ---------- Aeropuerto ----------
+DG.air = {
+  tab: 'Aeropuerto', kicker: 'UML · Gesture Guide en una terminal de aeropuerto', name: 'Gesture Guide · robot guía de una terminal de aeropuerto',
+  actors: [
+    act('viajero', 'Viajero', 'L', 430, 'Cualquier persona que llega a la terminal y se acerca al robot: pasajeros, acompañantes. Es el actor principal.'),
+    act('internacional', 'Viajero\ninternacional', 'L', 790, 'Un viajero que no habla español. Hereda los casos del viajero; con él se activa «Hablar en el idioma del viajero».', { heir: 'viajero' }),
+    act('movilidad', 'Viajero con\nmovilidad\nreducida', 'L', 790, 'Un viajero que no puede usar escaleras o recorrer grandes distancias. Hereda los casos del viajero; con él se activa «Proponer una ruta accesible».', { heir: 'viajero' }),
+    IA(200),
+    sys('vuelos', 'Sistema de información', 'vuelos y trenes', 400, 'Actor secundario (propuesta): el sistema del aeropuerto con los vuelos, las puertas y los horarios de trenes y autobuses. Hoy el visor usa una terminal de ejemplo sin datos reales.', { plan: true }),
+    VAULT(300, 'servicios y normas', 'Actor secundario: la base de conocimiento en notas Markdown enlazadas. Aquí guarda los servicios de la terminal (tiendas, baños, wifi) y las normas, y recibe las propuestas de memoria.'),
+    act('personal', 'Personal del\naeropuerto', 'R', 560, 'Atención al viajero y operaciones: mantienen el plano y las rutas, publican avisos y revisan lo que propone el robot.'),
+    TECNICO(1000),
+  ],
+  ucs: [
+    uc('ind', 'Pedir indicaciones\npara llegar', 0, 0, 'Caso abstracto: el viajero dice o elige adónde va y el robot le señala la señal del destino, le enseña la ruta en el plano y se la explica. Lo concretan sus cinco hijos.',
+      ['El robot señala la señal del destino con el brazo (incluye «Señalar la señal»).', 'La pantalla enseña el plano con «Usted está aquí» y la ruta (incluye «Mostrar el plano y la ruta»).', 'Si se quiere, enseña los pasillos del camino («extend»).'], { abstract: true, pre: 'El viajero está junto al robot, en el punto «Usted está aquí».', post: 'El viajero sabe en qué dirección ir y cuánto camino le queda.', viewer: { case: 'air', demo: true } }),
+    uc('fact', 'Ir a facturación', 0, 1, 'Los mostradores de facturación están a la entrada de la terminal, a la izquierda. Hereda de «Pedir indicaciones».', ['Se ejecuta todo «Pedir indicaciones».', 'La señal de Facturación se ilumina y el robot la señala.'], { viewer: { case: 'air', dest: 'facturacion' } }),
+    uc('segu', 'Pasar el control\nde seguridad', 0, 2, 'El control de seguridad está justo delante, pasados los mostradores. Hereda de «Pedir indicaciones».', ['Se ejecuta todo «Pedir indicaciones».', 'La señal de Seguridad se ilumina y el robot la señala.'], { viewer: { case: 'air', dest: 'seguridad' } }),
+    uc('puertas', 'Llegar a la puerta\nde embarque', 0, 3, 'Las puertas están pasado el control de seguridad. Hereda de «Pedir indicaciones» e incluye pasar el control antes de llegar.', ['Se ejecuta todo «Pedir indicaciones».', 'Incluye «Pasar el control de seguridad».', 'El robot enseña el pasillo de embarque y la puerta.'], { pre: 'El viajero ya tiene tarjeta de embarque.', post: 'El viajero sabe llegar a la puerta.', viewer: { case: 'air', dest: 'puertas' } }),
+    uc('equip', 'Recoger el\nequipaje', 0, 4, 'Las cintas de equipajes están a la derecha de la entrada. Hereda de «Pedir indicaciones».', ['Se ejecuta todo «Pedir indicaciones».', 'La señal de Equipajes se ilumina y el robot la señala.'], { viewer: { case: 'air', dest: 'equipajes' } }),
+    uc('transp', 'Salir en taxi\no en tren', 0, 5, 'La salida al taxi y al tren está al fondo del hall. Hereda de «Pedir indicaciones».', ['Se ejecuta todo «Pedir indicaciones».', 'La señal de Taxi y tren se ilumina y el robot la señala.'], { viewer: { case: 'air', dest: 'transporte' } }),
+    uc('servicios', 'Preguntar por\nun servicio', 0, 6, '«¿Dónde puedo comer?», «¿hay wifi?», «¿dónde está la farmacia?». El robot busca el servicio y contesta con voz y pantalla.', ['El viajero pregunta en voz alta.', 'El robot entiende la pregunta (incluye «Entender la pregunta»).', 'Busca el servicio en la bóveda (incluye «Buscar el servicio»).', 'Contesta y, si es un lugar, ofrece indicarlo.'], { plan: true }),
+    use('valorar', 0, 7, { name: 'Valorar la atención' }),
+    uc('senalar', 'Señalar la señal del\ndestino con el brazo', 1, 0, 'El brazo más cercano apunta a la señal del destino, que está colocada en su dirección real, y el haz de luz llega hasta ella; se ilumina y marca el camino en el suelo.', ['El coreógrafo decide brazo y señal (incluye «Planificar el gesto»).', 'Se valida la seguridad (incluye «Validar la seguridad»).', 'El brazo apunta, el haz llega a la señal y los chevrones marcan el camino en el suelo.'], { viewer: { case: 'air', dest: 'puertas' } }),
+    uc('plano', 'Mostrar el plano\ny la ruta', 1, 1, 'La pantalla enseña el plano de la terminal con «Usted está aquí», la zona del destino resaltada y la ruta dibujándose.', ['Dibuja el plano y resalta la zona.', 'Anima la ruta desde el robot hasta el destino.', 'Da la distancia y el tiempo a pie (incluye «Calcular distancia y tiempo»).', 'Si hace falta, cambia de idioma («extend»).'], { viewer: { case: 'air', dest: 'puertas' } }),
+    uc('recorrido', 'Ver los pasillos\ndel recorrido', 1, 2, 'Extiende «Pedir indicaciones»: la pantalla enseña, uno tras otro, los pasillos del camino con un minimapa encima que marca por dónde vas y adónde llegas.', ['La cámara se acerca a la pantalla y los brazos se recogen.', 'Enseña la imagen de cada pasillo (incluye «Mostrar la imagen de cada pasillo»).', 'Superpone el minimapa con el destino (incluye «Mostrar el minimapa»).', 'Al terminar, vuelve a la vista general.'], { cond: 'el viajero quiere ver el camino', cs: 'quiere ver\nel camino', viewer: { case: 'air', dest: 'puertas' } }),
+    uc('tactil', 'Elegir el destino en\nla pantalla táctil', 1, 3, 'Extiende «Pedir indicaciones»: sin hablar, el viajero toca una zona del plano de la pantalla del robot (o una señal) y el robot la señala.', ['El viajero toca una zona del plano.', 'El robot señala su señal y enseña la ruta.'], { cond: 'prefiere no hablar', cs: 'no quiere\nhablar', viewer: { case: 'air', dest: 'seguridad' } }),
+    uc('ruta', 'Proponer una ruta\naccesible', 1, 4, 'Extiende «Pedir indicaciones»: elige un camino sin escaleras ni grandes distancias (ascensores, rampas) y lo avisa en el plano.', ['Marca en el plano los tramos con escaleras.', 'Dibuja la ruta alternativa con ascensores.', 'Lo explica con voz y subtítulos grandes.'], { plan: true, cond: 'el viajero tiene movilidad reducida', cs: 'movilidad\nreducida' }),
+    uc('vuelo', 'Consultar el vuelo\ny su puerta', 1, 5, 'El robot pregunta por el vuelo, busca su puerta y su hora de embarque y se las dice.', ['El viajero dice o escribe el número de vuelo.', 'El robot consulta el sistema de información.', 'Dice puerta y hora y señala el camino.'], { plan: true }),
+    uc('cinta', 'Indicar la cinta\ndel equipaje', 1, 6, 'El robot busca a qué cinta va el equipaje del vuelo y señala hacia ella.', ['Consulta la cinta asignada al vuelo.', 'Señala la dirección de las cintas.'], { plan: true }),
+    uc('horario', 'Consultar el próximo\ntren o autobús', 1, 7, 'El robot dice cuándo sale el próximo tren o autobús y dónde se coge.', ['Consulta los horarios.', 'Dice la salida más próxima.', 'Señala hacia el andén o la parada.'], { plan: true }),
+    use('entender', 1, 8),
+    uc('buscar', 'Buscar el servicio\nen la terminal', 1, 9, 'Abre la nota de la bóveda que describe el servicio (dónde está, horario). Si no la hay, el robot lo dice en vez de inventar.', ['Identifica el servicio pedido.', 'Busca por enlaces, propiedades y texto.', 'Devuelve el lugar y el horario.'], { plan: true }),
+    use('planificar', 2, 0), use('seguridad', 2, 1),
+    uc('estimar', 'Calcular distancia\ny tiempo a pie', 2, 2, 'Con la longitud de la ruta del plano calcula los metros y los minutos a pie (a paso normal de paseo).', ['Mide la ruta del plano, tramo a tramo.', 'Redondea los metros.', 'Calcula los minutos a pie.'], { viewer: { case: 'air', dest: 'puertas' } }),
+    use('idioma', 2, 3, { name: 'Hablar en el idioma\ndel viajero', cond: 'el viajero no habla español', cs: 'no habla\nespañol' }),
+    uc('pasillos', 'Mostrar la imagen\nde cada pasillo', 2, 4, 'Cada paso del camino tiene su imagen del pasillo (hall, mostradores, control, pasillo de embarque), con el cartel colgante del destino y una flecha en el suelo.', ['Dibuja el pasillo en perspectiva.', 'Pone el cartel del destino y la flecha de la ruta.', 'Resalta la palabra clave en el subtítulo.'], { viewer: { case: 'air', dest: 'puertas' } }),
+    uc('minimapa', 'Mostrar el minimapa\ncon el destino', 2, 5, 'Un plano pequeño sobre la imagen del pasillo: la ruta entera tenue, el tramo recorrido, un punto que avanza y el destino marcado.', ['Dibuja la ruta entera en pequeño.', 'Marca el tramo ya recorrido y un punto que avanza.', 'Marca el destino con su nombre.'], { viewer: { case: 'air', dest: 'puertas' } }),
+    uc('cambio', 'Avisar del cambio\nde puerta', 2, 6, 'Extiende «Consultar el vuelo»: si la puerta ha cambiado, la pantalla lo avisa con color y el robot señala la nueva dirección.', ['Detecta el cambio en el sistema de información.', 'Avisa en pantalla y con voz.', 'Señala hacia la puerta nueva.'], { plan: true, cond: 'la puerta ha cambiado', cs: 'la puerta\nha cambiado' }),
+    uc('senales', 'Editar el plano, las\nzonas y las rutas', 3, 1, 'El personal actualiza las zonas, los pasillos y las rutas de la terminal sin programar.', ['Abre el plano de la terminal.', 'Mueve o crea zonas y rutas.', 'El robot usa la nueva ruta en la siguiente consulta.']),
+    uc('avisos', 'Publicar un aviso\nen las pantallas', 3, 2, 'El personal escribe un aviso (cierre de un pasillo, obras) que el robot dice y enseña en pantalla.', ['Escribe el aviso y su duración.', 'El robot lo dice al saludar.', 'Se retira solo al terminar.'], { plan: true }),
+    use('revisar', 3, 3), use('stats', 3, 4),
+    use('diagnostico', 3, 6), use('calibrar', 3, 7), use('parada', 3, 8),
+  ],
+  rels: [
+    ...R.asc('viajero', 'ind', 'servicios', 'valorar'),
+    ...R.gen('viajero', 'internacional', 'movilidad'), ...R.gen('personal', 'tecnico'),
+    ...R.genuc('ind', 'fact', 'segu', 'puertas', 'equip', 'transp'),
+    ...R.inc('ind', 'senalar', 'plano'), ...R.ext('recorrido', 'ind', 'el viajero quiere ver el camino', 'quiere ver\nel camino'),
+    ...R.ext('tactil', 'ind', 'el viajero prefiere no hablar', 'no quiere\nhablar'), ...R.ext('ruta', 'ind', 'el viajero tiene movilidad reducida', 'movilidad\nreducida'),
+    ...R.inc('puertas', 'segu', 'vuelo'), ...R.inc('equip', 'cinta'), ...R.inc('transp', 'horario'), ...R.inc('servicios', 'entender', 'buscar'),
+    ...R.inc('senalar', 'planificar', 'seguridad'), ...R.inc('plano', 'estimar'), ...R.ext('idioma', 'plano', 'el viajero no habla español', 'no habla\nespañol'),
+    ...R.inc('recorrido', 'pasillos', 'minimapa'), ...R.ext('cambio', 'vuelo', 'la puerta ha cambiado', 'la puerta\nha cambiado'),
+    ...R.asc('ia', 'entender', 'planificar'), ...R.asc('vuelos', 'vuelo', 'cinta', 'horario', 'cambio'), ...R.asc('vault', 'buscar'),
+    ...R.asc('personal', 'senales', 'avisos', 'revisar', 'stats'), ...R.asc('tecnico', 'diagnostico', 'calibrar', 'parada'),
+  ],
+};
+// the four use cases (cases of the viewer): each draws its own diagram
+const ORDER = ['uni', 'museum', 'astro', 'air'];
+for (const k of ORDER) DG[k].id = k;
+// «puertas» includes «segu», which is also its sibling: it is the one include between two cases of the same column
+
+/* ---------------- drawing ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (parent) parent.appendChild(e); return e; };
+const svg = el('svg', { viewBox: '0 0 2200 1100', role: 'img' });
+const STYLE = (light) => `
+  .bg { fill: ${light ? '#FFFFFF' : '#13161C'}; }
+  .bound { fill: ${light ? '#FAFAF7' : '#171B22'}; stroke: ${light ? '#30343C' : '#5E6774'}; stroke-width: 1.6; }
+  .btitle { font: 700 19px Archivo, Arial, sans-serif; fill: ${light ? '#17191E' : '#ECEFF4'}; }
+  .uc ellipse { fill: ${light ? '#FFFDF4' : '#1F242D'}; stroke: ${light ? '#8A6A00' : '#F5C518'}; stroke-width: 1.7; }
+  .uc.plan ellipse { stroke-dasharray: 8 5; }
+  .uc text, .actor text { font: 600 15px Inter, Arial, sans-serif; fill: ${light ? '#17191E' : '#ECEFF4'}; text-anchor: middle; }
+  .uc.abstract text { font-style: italic; }
+  .actor .fig { fill: none; stroke: ${light ? '#17191E' : '#DDE2EA'}; stroke-width: 2; stroke-linecap: round; }
+  .actor .head { fill: ${light ? '#FFFFFF' : '#13161C'}; }
+  .actor rect { fill: ${light ? '#F1F4FA' : '#1B2130'}; stroke: ${light ? '#3B4A6B' : '#8FB4FF'}; stroke-width: 1.6; }
+  .actor.plan rect { stroke-dasharray: 7 4; }
+  .actor .st { font: 500 12px 'IBM Plex Mono', monospace; fill: ${light ? '#3B4A6B' : '#8FB4FF'}; }
+  .rel { fill: none; stroke: ${light ? '#30343C' : '#AAB2BF'}; stroke-width: 1.5; stroke-linejoin: round; }
+  .rel.dash { stroke-dasharray: 7 5; }
+  .lbl { font: 500 13px 'IBM Plex Mono', monospace; fill: ${light ? '#30343C' : '#C9D0DA'}; text-anchor: middle; paint-order: stroke; stroke: ${light ? '#FAFAF7' : '#171B22'}; stroke-width: 5px; stroke-linejoin: round; }
+  .lbl .c { font-size: 11.5px; fill: ${light ? '#6B5300' : '#E9C95A'}; }
+  .mk { fill: none; stroke: ${light ? '#30343C' : '#AAB2BF'}; stroke-width: 1.5; }
+  .mk.tri { fill: ${light ? '#FFFFFF' : '#171B22'}; }
+  .hl ellipse, .hl rect { stroke-width: 3; }
+  .hl .fig { stroke: #F5C518; }
+  .rel.hl { stroke: #F5C518; stroke-width: 2.4; }
+  .dim { opacity: .2; }
+  .uc, .actor { cursor: pointer; }
+`;
+const styleEl = el('style', {}, svg);
+const defs = el('defs', {}, svg);
+const mk = (id, path, cls) => { const m = el('marker', { id, viewBox: '0 0 20 20', refX: 19, refY: 10, markerWidth: 14, markerHeight: 14, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse' }, defs); el('path', { d: path, class: 'mk ' + cls }, m); return m; };
+mk('arr', 'M2 3 L19 10 L2 17', 'open');        // open arrow: «include», «extend»
+const tri = el('marker', { id: 'tri', viewBox: '0 0 24 24', refX: 23, refY: 12, markerWidth: 20, markerHeight: 20, orient: 'auto', markerUnits: 'userSpaceOnUse' }, defs);
+el('path', { d: 'M2 3 L23 12 L2 21 Z', class: 'mk tri' }, tri);                 // hollow triangle: generalization
+el('rect', { x: -2000, y: -2000, width: 7000, height: 7000, class: 'bg' }, svg);
+const gB = el('g', {}, svg), gR = el('g', {}, svg), gN = el('g', {}, svg), gL = el('g', {}, svg);
+
+let D = null, byId = {}, UCS = [], ACTORS = [], RELS = [], relEls = [], sel = null;
+
+function lines(g, text, x, y, lh = 18) {
+  const parts = text.split('\n'), t = el('text', { x, y: y - (parts.length - 1) * lh / 2 + 5 }, g);
+  parts.forEach((p, i) => { const s = el('tspan', { x, dy: i ? lh : 0 }, t); s.textContent = p; }); return t;
+}
+// where a line leaves a shape, towards a point
+function edge(n, toward) {
+  const dx = toward.x - n.x, dy = toward.y - (n.kind === 'actor' && !n.system ? n.y - 14 : n.y);
+  if (n.kind === 'uc') { const t = 1 / Math.sqrt((dx / G.RX) ** 2 + (dy / G.RY) ** 2); return { x: n.x + dx * t, y: n.y + dy * t }; }
+  const cy = n.system ? n.y : n.y - 14, hw = n.system ? 92 : 28;
+  const hh = n.system ? 34 : dy > 0 ? 60 + 18 * n.name.split('\n').length : 54;     // below a figure there is its name: lines arrive under it
+  const t = Math.min(hw / Math.abs(dx || 1e-9), hh / Math.abs(dy || 1e-9));
+  return { x: n.x + dx * t, y: cy + dy * t };
+}
+// does a polyline cross a use case other than the ones it joins?
+function crossed(pts, skip) {
+  const hits = new Set();
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 6));
+    for (let k = 0; k <= n; k++) {
+      const x = a.x + (b.x - a.x) * k / n, y = a.y + (b.y - a.y) * k / n;
+      for (const u of UCS) if (!skip.includes(u.id) && ((x - u.x) / (G.RX + 5)) ** 2 + ((y - u.y) / (G.RY + 5)) ** 2 < 1) hits.add(u.id);
+    }
+  }
+  return [...hits];
+}
+const bez = (s, e) => { const mx = (s.x + e.x) / 2; return { d: `M${s.x} ${s.y}C${mx} ${s.y} ${mx} ${e.y} ${e.x} ${e.y}`, mid: { x: mx, y: (s.y + e.y) / 2 } }; };
+function sample(s, e, n = 40) { const mx = (s.x + e.x) / 2, out = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; out.push({ x: u ** 3 * s.x + 3 * u * u * t * mx + 3 * u * t * t * mx + t ** 3 * e.x, y: u ** 3 * s.y + 3 * u * u * t * s.y + 3 * u * t * t * e.y + t ** 3 * e.y }); } return out; }
+// the line of a secondary actor to a case: straight if it crosses nothing, else along the free lanes (between rows, between columns)
+function route(A, B) {
+  const p1 = edge(A, B), p2 = edge(B, A);
+  if (!crossed([p1, p2], [A.id, B.id]).length) return [p1, p2];
+  const right = A.side === 'R', k = A.lane || 0, a0 = { x: A.x + (right ? -1 : 1) * (A.system ? 92 : 28), y: A.system ? A.y : A.y - 14 };
+  if (!right) { const xo = G.BX - 30 - 8 * k; return [a0, { x: xo, y: a0.y }, { x: xo, y: B.y }, { x: B.x - G.RX, y: B.y }]; }
+  const xo = G.BR + 24 + 9 * k, xv = Math.min(B.x + 190, G.BR - 24), yl = A.y < B.y ? B.y - 50 : B.y + 50;
+  const pts = [a0, { x: xo, y: a0.y }, { x: xo, y: yl }, { x: xv, y: yl }, { x: xv, y: B.y }, { x: B.x + G.RX, y: B.y }];
+  return pts.filter((p, i) => i === 0 || p.x !== pts[i - 1].x || p.y !== pts[i - 1].y);
+}
+function label(x, y, text, cs) {
+  const t = el('text', { x, y, class: 'lbl' }, gL); t.textContent = text;
+  if (cs) cs.split('\n').forEach((l, i) => { const c = el('tspan', { x, dy: i ? 13 : 16, class: 'c' }, t); c.textContent = (i === 0 ? '[' : '') + l + (i === cs.split('\n').length - 1 ? ']' : ''); });
+  return t;
+}
+function actorXY(d) {            // the actors' positions: the main ones on the sides, the heirs below them
+  const main = d.actors.filter(a => !a.heir);
+  for (const a of main) { a.x = a.side === 'L' ? G.AL : G.AR; }
+  const kids = {}; d.actors.filter(a => a.heir).forEach(a => (kids[a.heir] = kids[a.heir] || []).push(a));
+  for (const [p, ks] of Object.entries(kids)) { const P = d.actors.find(a => a.id === p); ks.forEach((k, i) => { k.side = P.side; k.x = P.side === 'L' ? G.AL + (i - (ks.length - 1) / 2) * 132 : G.AR; }); }
+  let li = 0; d.actors.filter(a => a.side === 'R' && a.system).forEach(a => { a.lane = li++; });
+  let lj = 0; d.actors.filter(a => a.side === 'L' && !a.heir).forEach(a => { a.lane = lj++; });
+}
+
+function build(id) {
+  D = DG[id]; sel = null; relEls = []; byId = {};
+  for (const g of [gB, gR, gN, gL]) g.replaceChildren();
+  ACTORS = D.actors; UCS = D.ucs; RELS = D.rels; actorXY(D);
+  const rows = Math.max(...UCS.map(u => u.row)) + 1, bottom = rowY(rows - 1) + G.RY + 44;
+  ACTORS.forEach(a => { a.kind = 'actor'; if (a.heir && a.side === 'L') a.y = bottom - 20; byId[a.id] = a; });
+  UCS.forEach(u => { u.kind = 'uc'; u.x = G.COL[u.col]; u.y = rowY(u.row); byId[u.id] = u; });
+  D.W = G.W; D.H = Math.max(bottom, ...ACTORS.map(a => a.y + 110)) + 40;
+  svg.setAttribute('viewBox', `0 0 ${D.W} ${D.H}`); svg.setAttribute('aria-label', 'Diagrama de casos de uso del robot guía: ' + D.tab);
+  el('rect', { x: G.BX, y: 40, width: G.COL[3] + G.RX + 60 - G.BX, height: bottom - 40, rx: 6, class: 'bound' }, gB);
+  el('text', { x: G.BX + 20, y: 72, class: 'btitle' }, gB).textContent = D.name;
+  for (const u of UCS) {
+    const g = el('g', { class: 'uc' + (u.abstract ? ' abstract' : '') + (u.plan ? ' plan' : ''), tabindex: 0, role: 'button', 'aria-label': 'Caso de uso: ' + u.name.replace(/\n/g, ' ') }, gN);
+    el('ellipse', { cx: u.x, cy: u.y, rx: G.RX, ry: G.RY }, g); lines(g, u.name, u.x, u.y); u.g = g;
+  }
+  for (const a of ACTORS) {
+    const g = el('g', { class: 'actor' + (a.plan ? ' plan' : ''), tabindex: 0, role: 'button', 'aria-label': 'Actor: ' + a.name.replace(/\n/g, ' ') }, gN); a.g = g;
+    if (a.system) {
+      el('rect', { x: a.x - 92, y: a.y - 34, width: 184, height: 68, rx: 6 }, g);
+      el('text', { x: a.x, y: a.y - 11, class: 'st' }, g).textContent = '«sistema»';
+      el('text', { x: a.x, y: a.y + 10 }, g).textContent = a.name.replace(/\n/g, ' ');
+      if (a.sub) { const s = el('text', { x: a.x, y: a.y + 27, class: 'st' }, g); s.textContent = a.sub; }
+    } else {
+      const x = a.x, y = a.y;
+      el('circle', { cx: x, cy: y - 52, r: 13, class: 'fig head' }, g);
+      el('path', { d: `M${x} ${y - 39}V${y - 4}M${x - 24} ${y - 28}H${x + 24}M${x} ${y - 4}L${x - 18} ${y + 24}M${x} ${y - 4}L${x + 18} ${y + 24}`, class: 'fig' }, g);
+      lines(g, a.name, x, y + 52);
+    }
+  }
+  const warn = [];
+  const parents = [...new Set(RELS.filter(r => r[0] === 'genuc').map(r => r[2]))];
+  for (const [kind, a, b, opt = {}] of RELS) {
+    const A = byId[a], B = byId[b]; let path, lab = null;
+    if (!A || !B) { warn.push('relación con un id que no existe: ' + a + ' ' + b); continue; }
+    if (kind === 'genuc') {                          // use-case inheritance: the children join a bus on the left, one triangle into the parent
+      const P = B, busX = G.BX + 22, kids = RELS.filter(r => r[0] === 'genuc' && r[2] === b).map(r => byId[r[1]]), top = P.y + G.RY + 20, end = edge(P, { x: busX + 6, y: top });
+      path = el('path', { d: `M${A.x - G.RX} ${A.y}H${busX}V${top}`, class: 'rel' }, gR);
+      if (kids[0] === A) { const bus = el('path', { d: `M${busX} ${top}L${end.x} ${end.y}`, class: 'rel genbus', 'marker-end': 'url(#tri)' }, gR); P.bus = bus; }
+      relEls.push({ el: path, a, b, kind, extra: () => P.bus }); continue;
+    }
+    if (kind === 'assoc') {
+      const act = A.kind === 'actor' ? A : B, u = act === A ? B : A, pts = route(act, u);
+      if (pts.length === 2 && crossed(pts, [A.id, B.id]).length) warn.push('asociación ' + a + '–' + b + ' cruza ' + crossed(pts, [A.id, B.id]));
+      path = el('polyline', { points: pts.map(q => q.x + ',' + q.y).join(' '), class: 'rel' }, gR); relEls.push({ el: path, a, b, kind }); continue;
+    }
+    if (kind === 'gen') {
+      const p1 = edge(A, B), p2 = edge(B, A);
+      path = el('line', { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, class: 'rel', 'marker-end': 'url(#tri)' }, gR); relEls.push({ el: path, a, b, kind }); continue;
+    }
+    // include / extend: a curve that leaves one case horizontally and enters the next (they sit in neighbouring columns)
+    const dir = B.x > A.x ? 1 : -1;
+    if (Math.abs(B.x - A.x) < 5) {                   // same column: straight between the two ellipses
+      const up = B.y < A.y, p1 = { x: A.x, y: A.y + (up ? -G.RY : G.RY) }, p2 = { x: B.x, y: B.y + (up ? G.RY : -G.RY) };
+      path = el('line', { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, class: 'rel dash', 'marker-end': 'url(#arr)' }, gR);
+      lab = label((p1.x + p2.x) / 2 + 4, (p1.y + p2.y) / 2 + 4, kind === 'include' ? '«include»' : '«extend»', kind === 'extend' ? (opt.cs || '') : null);
+    } else {
+      const s = { x: A.x + dir * G.RX, y: A.y }, e = { x: B.x - dir * G.RX, y: B.y }, c = bez(s, e);
+      if (Math.abs(A.col - B.col) > 1) warn.push(kind + ' ' + a + '→' + b + ' salta una columna');
+      const cr = crossed(sample(s, e), [A.id, B.id]); if (cr.length) warn.push(kind + ' ' + a + '→' + b + ' cruza ' + cr);
+      path = el('path', { d: c.d, class: 'rel dash', 'marker-end': 'url(#arr)' }, gR);
+      lab = label(c.mid.x, c.mid.y + 4, kind === 'include' ? '«include»' : '«extend»', kind === 'extend' ? (opt.cs || '') : null);
+    }
+    relEls.push({ el: path, lab, a, b, kind });
+  }
+  D.warn = warn;
+  document.getElementById('kick').textContent = D.kicker;
+  for (const b of document.querySelectorAll('#dgSw button')) b.setAttribute('aria-selected', b.dataset.dg === id);
+  theme(); fit();
+}
+
+/* ---------------- view: fit, zoom, pan ---------------- */
+const wrap = document.getElementById('wrap'); wrap.appendChild(svg);
+let vb = { x: 0, y: 0, w: 2200, h: 1100 };
+const setVB = () => svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+const specOpen = () => !document.getElementById('spec').classList.contains('closed');
+function fit() {
+  const W = innerWidth, H = innerHeight, top = EMBED ? 58 : 70, bottom = 64, right = specOpen() && W > 760 ? 400 : 0, aw = W - right, ah = H - top - bottom;
+  const s = Math.min(aw / (D.W + 30), ah / (D.H + 10)), w = W / s, h = H / s;
+  vb = { x: D.W / 2 - (aw / 2) / s, y: D.H / 2 - (top + ah / 2) / s, w, h }; setVB();
+}
+wrap.addEventListener('wheel', (e) => {
+  e.preventDefault(); const r = svg.getBoundingClientRect(), k = Math.exp(e.deltaY * 0.0012), mx = vb.x + (e.clientX - r.left) / r.width * vb.w, my = vb.y + (e.clientY - r.top) / r.height * vb.h;
+  const nw = Math.min(6000, Math.max(300, vb.w * k)), f = nw / vb.w; vb = { x: mx - (mx - vb.x) * f, y: my - (my - vb.y) * f, w: nw, h: vb.h * f }; setVB();
+}, { passive: false });
+let drag = null;
+wrap.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y, moved: false }; wrap.setPointerCapture(e.pointerId); });
+wrap.addEventListener('pointermove', (e) => {
+  if (!drag) return; const r = svg.getBoundingClientRect(), dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.hypot(dx, dy) > 4) { drag.moved = true; wrap.classList.add('drag'); }
+  vb.x = drag.vx - dx / r.width * vb.w; vb.y = drag.vy - dy / r.height * vb.h; setVB();
+});
+wrap.addEventListener('pointerup', (e) => {
+  const d = drag; drag = null; wrap.classList.remove('drag'); if (!d || d.moved) return;
+  const hit = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest?.('.uc, .actor')).find(Boolean);
+  const n = hit && [...UCS, ...ACTORS].find(q => q.g === hit); n ? select(n.id) : unselect();
+});
+addEventListener('resize', fit);
+document.getElementById('bFit').onclick = fit;
+
+/* ---------------- selection: highlight and specification ---------------- */
+const relsOf = (id) => relEls.filter(r => r.a === id || r.b === id);
+const esc = (s) => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const plain = (s) => s.replace(/\n/g, ' ');
+function select(id) {
+  sel = id; const n = byId[id], rs = relsOf(id), near = new Set([id, ...rs.flatMap(r => [r.a, r.b])]);
+  for (const q of [...UCS, ...ACTORS]) { q.g.classList.toggle('hl', q.id === id); q.g.classList.toggle('dim', !near.has(q.id)); }
+  const kidsSel = rs.some(x => x.kind === 'genuc');
+  for (const r of relEls) { const on = rs.includes(r); r.el.classList.toggle('hl', on); r.el.classList.toggle('dim', !on); r.lab?.classList.toggle('dim', !on); const x = r.extra?.(); if (x) { x.classList.toggle('hl', kidsSel); x.classList.toggle('dim', !kidsSel); } }
+  const name = plain(n.name), isUc = n.kind === 'uc';
+  document.getElementById('sK').textContent = isUc ? (n.abstract ? 'Caso de uso abstracto' : n.cond ? 'Caso de uso · extensión' : 'Caso de uso') : n.system ? 'Actor secundario · sistema' : 'Actor';
+  document.getElementById('sT').innerHTML = n.abstract ? `<i>${esc(name)}</i>` : esc(name);
+  const actorsOf = (u) => { const out = new Set(); RELS.forEach(([k, a, b]) => { if (k === 'assoc' && (b === u || a === u)) out.add(a === u ? b : a); }); return [...out].filter(x => byId[x].kind === 'actor'); };
+  const link = (q, pre) => `<button data-go="${q}">${pre ? `<b>${pre}</b>` : ''}${esc(plain(byId[q].name))}</button>`;
+  let html = n.plan ? `<span class="tagplan">Propuesta · aún no está en el visor</span>` : '';
+  html += `<p>${esc(n.d)}</p>`;
+  if (n.cond) html += `<p><b>Condición de la extensión:</b> ${esc(n.cond)}.</p>`;
+  if (isUc) {
+    let act = actorsOf(id); const parent = RELS.find(([k, a]) => k === 'genuc' && a === id)?.[2]; if (!act.length && parent) act = actorsOf(parent);
+    if (act.length) html += `<h3>Actores</h3><div class="chips">${act.map(q => link(q)).join('')}</div>`;
+    if (n.pre) html += `<h3>Precondición</h3><p>${esc(n.pre)}</p>`;
+    if (n.flow) html += `<h3>Flujo principal</h3><ol>${n.flow.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`;
+    if (n.post) html += `<h3>Postcondición</h3><p>${esc(n.post)}</p>`;
+    const eps = RELS.filter(([k, , b]) => k === 'extend' && b === id);
+    if (eps.length) html += `<h3>Puntos de extensión</h3><ul>${eps.map(([, a]) => `<li><b>${esc(plain(byId[a].name))}</b> — cuando ${esc(byId[a].cond || '…')}</li>`).join('')}</ul>`;
+  }
+  const rel = rs.filter(r => r.kind !== 'assoc' || n.kind === 'actor').map(r => {
+    const other = r.a === id ? r.b : r.a, out = r.a === id;
+    const pre = r.kind === 'include' ? (out ? 'incluye' : 'incluido por') : r.kind === 'extend' ? (out ? 'extiende a' : 'extendido por') : r.kind === 'assoc' ? 'participa en' : (out ? 'hereda de' : 'lo hereda');
+    return link(other, pre);
+  });
+  if (rel.length) html += `<h3>Relaciones</h3><div class="chips">${rel.join('')}</div>`;
+  if (n.viewer) html += `<button class="btn cta go" id="goViewer"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Verlo en el visor</button>`;
+  document.getElementById('sB').innerHTML = html;
+  document.getElementById('sB').querySelectorAll('[data-go]').forEach(b => b.onclick = () => select(b.dataset.go));
+  document.getElementById('goViewer')?.addEventListener('click', () => toViewer(n.viewer));
+  const sp = document.getElementById('spec'), was = specOpen(); sp.classList.remove('closed'); sp.scrollTop = 0; if (!was) fit();
+}
+function unselect() {
+  sel = null; for (const q of [...UCS, ...ACTORS]) q.g.classList.remove('hl', 'dim');
+  for (const r of relEls) { r.el.classList.remove('hl', 'dim'); r.lab?.classList.remove('dim'); r.extra?.()?.classList.remove('hl', 'dim'); }
+  document.getElementById('spec').classList.add('closed'); fit();
+}
+document.getElementById('specClose').onclick = unselect;
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if (EMBED && !sel) { try { window.parent.__gg?.closeUses?.(); } catch (err) { /* another origin */ } } else unselect(); }
+  if ((e.key === 'Enter' || e.key === ' ') && document.activeElement?.closest?.('.uc, .actor')) { e.preventDefault(); const n = [...UCS, ...ACTORS].find(q => q.g === document.activeElement); if (n) select(n.id); }
+});
+
+/* ---------------- the switch between the four diagrams ---------------- */
+const sw = document.getElementById('dgSw');
+sw.innerHTML = ORDER.map(k => `<button role="tab" data-dg="${k}" aria-selected="false">${DG[k].tab}</button>`).join('');
+sw.addEventListener('click', (e) => { const b = e.target.closest('[data-dg]'); if (b) setDiagram(b.dataset.dg); });
+sw.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const i = ORDER.indexOf(D.id), n = ORDER[(i + (e.key === 'ArrowRight' ? 1 : ORDER.length - 1)) % ORDER.length]; setDiagram(n); sw.querySelector(`[data-dg=${n}]`).focus(); e.preventDefault();
+});
+function setDiagram(id, ucId) {
+  if (!DG[id]) return; if (!D || D.id !== id) build(id);
+  if (ucId && byId[ucId]) select(ucId); else if (sel) unselect();
+  if (!EMBED) try { history.replaceState(null, '', '#' + id + (ucId ? '/' + ucId : '')); } catch (e) { /* file: */ }
+}
+// the viewer's dialog tells which case is open
+addEventListener('message', (e) => { if (e.source === window.parent && e.data?.gg === 'uml' && DG[e.data.caso]) setDiagram(e.data.caso); });
+
+/* «Verlo en el visor»: in the viewer tab that opened this page, or in a new one */
+function toast(t) { const x = document.getElementById('toast'); x.textContent = t; x.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => x.classList.remove('on'), 2600); }
+const viewerHash = (v) => {
+  const c = v.case || 'uni';
+  if (c === 'uni') return v.zona ? 'zona-' + v.zona : 'tema-' + v.tema;
+  if (c === 'air') return v.demo ? 'aeropuerto-demo' : v.dest ? 'aeropuerto-' + v.dest : 'aeropuerto';
+  if (c === 'astro') return v.demo ? 'astronomia-demo' : v.sky ? 'astronomia-' + v.sky : 'astronomia';
+  return v.demo ? 'museo-demo' : 'museo';
+};
+function toViewer(v) {
+  const o = EMBED ? window.parent : window.opener, c = v.case || 'uni';
+  try {
+    if (o && !o.closed && o.__gg) {
+      const g = o.__gg; if (EMBED) g.closeUses?.(); g.setCase(c);
+      setTimeout(() => {
+        if (v.demo) g.startDemo();
+        else if (c === 'uni') { if (v.zona) g.hallZone(v.zona); else if (v.tema) { const t = g.getState().UNI?.temas.find(x => x.id === v.tema); if (t) g.showTopic(t); } }
+        else if (c === 'air') { if (v.dest) g.airPick(v.dest); }
+        else if (c === 'astro') { if (v.sky) g.pointSky(v.sky); }
+      }, 800);
+      if (!EMBED) toast('Abierto en la pestaña del visor'); return;
+    }
+  } catch (e) { /* another origin */ }
+  window.open('index.html#' + viewerHash(v), 'gesture-guide-visor');
+}
+document.getElementById('back').addEventListener('click', (e) => { try { if (window.opener && !window.opener.closed) { e.preventDefault(); window.close(); } } catch (err) { /* follow the link */ } });
+
+/* ---------------- theme and export ---------------- */
+let light = false;
+function theme() { styleEl.textContent = STYLE(light); document.body.classList.toggle('light', light); document.getElementById('bThemeT').textContent = light ? 'Fondo oscuro' : 'Fondo claro'; }
+document.getElementById('bTheme').onclick = () => { light = !light; theme(); };
+document.getElementById('bSvg').onclick = () => {
+  const c = svg.cloneNode(true); c.setAttribute('viewBox', `0 0 ${D.W} ${D.H}`); c.setAttribute('width', D.W); c.setAttribute('height', D.H); c.setAttribute('xmlns', NS);
+  c.querySelectorAll('.hl, .dim').forEach(x => x.classList.remove('hl', 'dim'));
+  const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + c.outerHTML], { type: 'image/svg+xml' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'diagrama-casos-de-uso-gesture-guide-' + D.id + '.svg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+/* ---------------- start: #<caso> or #<caso>/<caso de uso> (or just a use case of the university, as before) ---------------- */
+{
+  const q = new URLSearchParams(location.search), h = decodeURIComponent((location.hash || '').slice(1)), [hd, hu] = h.split('/');
+  const first = DG[q.get('caso')] ? q.get('caso') : DG[hd] ? hd : 'uni';
+  build(first); if (DG[hd]) setDiagram(hd, hu); else if (byId[hd]) select(hd);
+  if (q.has('check')) {          // lists the lines that cross a use case (for whoever edits the data)
+    const out = ORDER.map(k => { build(k); return k + ': ' + (D.warn.length ? '\n  ' + D.warn.join('\n  ') : 'sin cruces'); }).join('\n');
+    const p = document.createElement('pre'); p.id = 'chk'; p.textContent = out; p.style.cssText = 'position:fixed;z-index:9;left:0;top:0;margin:0;padding:8px;background:#fff;color:#000;font:12px monospace'; document.body.append(p); build(first);
+  }
+}
+</script>
+</body></html>

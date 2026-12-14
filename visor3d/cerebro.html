@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cerebro · Gesture Guide</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Ccircle cx=%2718%27 cy=%2718%27 r=%2716%27 fill=%27%23000%27 stroke=%27%2359D8FF%27 stroke-width=%272%27/%3E%3Ccircle cx=%2718%27 cy=%2718%27 r=%275%27 fill=%27%2359D8FF%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* "Cerebro": a holographic brain on black. Each part of it opens one section of the architecture (right panel);
+   bright dots travel between the agents' nodes, replaying a conversation turn. Content comes from the old dialog of index.html. */
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --line: rgba(236, 239, 244, 0.12);
+  --fg: #ECEFF4;
+  --muted: #9BA3B0;
+  --accent: #F5C518;
+  --accent-ink: #17140A;
+  --holo: #59D8FF;
+  --f-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --f-body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; overflow: hidden; -webkit-font-smoothing: antialiased; }
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; width: 100%; height: 100%; outline: none; cursor: grab; }
+#stage canvas.hot { cursor: pointer; }
+#stage canvas:active { cursor: grabbing; }
+/* hologram feel: faint scanlines and a vignette over the 3D */
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  background: repeating-linear-gradient(to bottom, rgba(89,216,255,0.035) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,0.75) 100%); }
+.ico { display: inline-block; flex: none; }
+.hud { position: fixed; z-index: 3; }
+
+#top { top: max(22px, env(safe-area-inset-top, 0px)); left: max(24px, env(safe-area-inset-left, 0px)); max-width: min(430px, calc(100vw - 48px)); }
+#back { display: inline-flex; align-items: center; gap: 7px; font: 600 13px var(--f-body); color: var(--muted); text-decoration: none; padding: 6px 10px 6px 8px; margin-left: -8px; border-radius: 9px; }
+#back:hover, #back:focus-visible { color: var(--fg); background: rgba(255,255,255,.06); }
+#top .kicker { margin-top: 14px; font: 500 12px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--holo); }
+#top h1 { margin: 6px 0 10px; font: 800 44px/1 var(--f-display); font-stretch: 112%; letter-spacing: -0.015em; text-shadow: 0 0 24px rgba(89,216,255,.35); }
+#top p { margin: 0; color: #B9C3CF; line-height: 1.55; font-size: 14.5px; }
+#top p b { color: var(--fg); font-weight: 600; }
+#top p, #feed { transition: opacity .35s; }
+body.open #top p, body.open #feed { opacity: .12; }
+
+/* parts of the brain: also as buttons, for the keyboard and for small screens */
+#parts { left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; border-radius: 16px;
+  background: rgba(6, 14, 20, 0.72); border: 1px solid rgba(89,216,255,.22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; }
+#parts::-webkit-scrollbar { display: none; }
+#parts button { flex: none; display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--f-body); color: var(--fg); background: transparent; border: 0; border-radius: 11px; padding: 9px 13px; cursor: pointer; white-space: nowrap; }
+#parts button i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+#parts button small { font: 500 10.5px var(--f-mono); letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+#parts button:hover, #parts button.hov { background: rgba(255,255,255,.07); }
+#parts button[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent); }
+
+/* labels over the 3D: parts of the brain (clickable) and the agents' nodes */
+#labels { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.rl { position: absolute; left: 0; top: 0; pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 8px; border-radius: 999px; cursor: pointer;
+  font: 600 12.5px var(--f-body); color: var(--fg); background: rgba(4, 12, 18, 0.7); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); white-space: nowrap;
+  transition: opacity .25s, background .2s; text-shadow: none; }
+.rl i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.rl:hover, .rl.hov, .rl.on { background: color-mix(in srgb, var(--c) 30%, rgba(4,12,18,.85)); }
+.rl.back { opacity: .28; }
+.nl { position: absolute; left: 0; top: 0; font: 600 10.5px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 75%, white); white-space: nowrap;
+  text-shadow: 0 0 6px #000, 0 0 2px #000; transition: opacity .3s; }
+.nl.dim { opacity: .35; }
+.nl.hide { opacity: 0; }
+
+#tip { position: fixed; z-index: 4; left: 0; top: 0; pointer-events: none; padding: 8px 12px; border-radius: 10px; background: rgba(4,12,18,.88); border: 1px solid color-mix(in srgb, var(--c, #59D8FF) 60%, transparent);
+  font: 600 13px var(--f-body); color: var(--fg); white-space: nowrap; opacity: 0; transition: opacity .15s; }
+#tip small { display: block; margin-top: 2px; font: 500 10.5px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#tip.on { opacity: 1; }
+
+/* what the agents are saying to each other (the moving dots), as a short log */
+#feed { left: max(24px, env(safe-area-inset-left, 0px)); bottom: max(86px, calc(env(safe-area-inset-bottom, 0px) + 86px)); width: min(380px, calc(100vw - 48px)); font-size: 12.5px; }
+#feed .fh { font: 600 10.5px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--holo); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+#feed .fh i { width: 7px; height: 7px; border-radius: 50%; background: var(--holo); box-shadow: 0 0 8px var(--holo); animation: blink 1.6s infinite; }
+#feed .fq { font: 600 14px var(--f-body); color: var(--fg); margin: 0 0 8px; }
+#feed ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+#feed li { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: baseline; color: #AEB8C4; line-height: 1.35; animation: fin .35s ease-out; }
+#feed li .who { font: 600 11px var(--f-mono); letter-spacing: .03em; white-space: nowrap; }
+#feed li .who b { color: var(--a); font-weight: 600; }
+#feed li .who em { font-style: normal; color: #5D6672; margin: 0 4px; }
+#feed li .who span { color: var(--b); }
+#feed li:not(:first-child) { opacity: .6; }
+#feed li:nth-child(n+4) { opacity: .32; }
+@keyframes fin { from { transform: translateY(-4px); opacity: 0; } }
+@keyframes blink { 50% { opacity: .25; } }
+
+/* the section panel */
+#panel { z-index: 5; top: max(16px, env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); width: min(600px, 46vw);
+  box-sizing: border-box; display: flex; flex-direction: column; padding: 22px 22px 0 24px; border-radius: 20px;
+  background: rgba(8, 12, 17, 0.9); border: 1px solid color-mix(in srgb, var(--c, #59D8FF) 45%, transparent);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 60px color-mix(in srgb, var(--c, #59D8FF) 18%, transparent), 0 30px 80px rgba(0,0,0,.6);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transform: translateX(0); transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s; }
+#panel.closed { transform: translateX(calc(100% + 40px)); opacity: 0; pointer-events: none; }
+#panel .pTop { flex: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+#panel .kicker { font: 500 12px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--c, var(--holo)); }
+#panel h2 { font: 750 30px/1.05 var(--f-display); font-stretch: 105%; letter-spacing: -0.01em; margin: 6px 0 8px; }
+#panel .pLead { margin: 0 0 14px; color: #CDD3DC; line-height: 1.5; font-size: 14px; }
+#pClose { background: transparent; border: 0; color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer; padding: 4px 10px; border-radius: 8px; }
+#pClose:hover { color: var(--fg); background: rgba(255,255,255,.07); }
+#panel .pNav { flex: none; display: flex; gap: 6px; margin: 0 0 12px; }
+#panel .pNav button { font: 600 12px var(--f-body); color: var(--muted); background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 9px; padding: 6px 10px; cursor: pointer; }
+#panel .pNav button:hover { color: var(--fg); }
+#panel .bBody { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px 4px 22px 0; border-top: 1px solid var(--line); scrollbar-width: thin; }
+#panel .sec[hidden] { display: none; }
+#panel .bTry { cursor: pointer; }
+#panel .bIntro { margin: 0 0 16px; color: #CDD3DC; line-height: 1.55; max-width: 80ch; }
+#panel .bNote { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); line-height: 1.5; }
+#panel h3 { margin: 0; font: 700 16px/1.2 var(--f-display); font-stretch: 105%; letter-spacing: -0.005em; }
+#panel .wl { color: #C9A6FF; font-family: var(--f-mono); font-size: .92em; }
+#panel .lIco { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c, var(--accent)) 35%, transparent); }
+#panel .layers { display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; gap: 0 12px; }
+#panel .rail { position: relative; }
+#panel .rail::before { content: ''; position: absolute; left: 50%; top: 10px; bottom: 10px; border-left: 1px dashed rgba(236,239,244,.25); }
+#panel .rail::after { content: ''; position: absolute; left: 50%; width: 9px; height: 9px; border: solid rgba(236,239,244,.55); border-width: 1.5px 1.5px 0 0; }
+#panel .rail.up::after { top: 6px; transform: translateX(-50%) rotate(-45deg); }
+#panel .rail.down::after { bottom: 6px; transform: translateX(-50%) rotate(135deg); }
+#panel .rail span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-90deg); padding: 4px 8px; background: #161920; font: 600 10px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+#panel .stack { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#panel .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#panel .layer, #panel .agent, #panel .hub, #panel .pr { box-sizing: border-box; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
+#panel .lHead { display: flex; align-items: center; gap: 12px; }
+#panel .lName { flex: 1 1 auto; min-width: 0; }
+#panel .lName p { margin: 3px 0 0; font: 600 10px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+#panel .lTxt { margin: 10px 0 10px; color: #CDD3DC; font-size: 14px; line-height: 1.5; }
+#panel .lChips { display: flex; flex-wrap: wrap; gap: 6px; }
+#panel .lChips span { font: 500 12px var(--f-body); color: #DDE2EA; padding: 4px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); background: color-mix(in srgb, var(--c) 8%, transparent); }
+#panel .lHoy { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+#panel .lHoy b { color: #6FD39A; font-weight: 600; }
+#panel .st { flex: none; font: 600 10px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+#panel .st.hoy { color: #6FD39A; }
+#panel .st.parte { color: #F5C518; }
+#panel .st.prop { color: #8FB4FF; }
+#panel .hub { display: flex; gap: 14px; align-items: flex-start; --c: #F5C518; border-color: rgba(245,197,24,.45); background: rgba(245,197,24,.06); }
+#panel .hub .lIco { width: 42px; height: 42px; }
+#panel .hub small { font: 500 13px var(--f-body); color: var(--muted); }
+#panel .hub p { margin: 6px 0 0; color: #CDD3DC; line-height: 1.55; font-size: 14px; }
+#panel .bus { position: relative; height: 26px; margin: 0 12%; }
+#panel .bus::before { content: ''; position: absolute; left: 50%; top: 0; height: 13px; border-left: 1px solid rgba(245,197,24,.5); }
+#panel .bus::after { content: ''; position: absolute; left: 0; right: 0; top: 13px; height: 13px; border: 1px solid rgba(245,197,24,.5); border-bottom: 0; border-radius: 8px 8px 0 0; }
+#panel .agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+#panel .aHead { display: flex; align-items: center; gap: 10px; }
+#panel .agent > p { margin: 10px 0; color: #CDD3DC; font-size: 14px; line-height: 1.5; }
+#panel .agent dl { display: grid; grid-template-columns: auto 1fr; margin: 0; border-top: 1px solid var(--line); }
+#panel .agent dt, #panel .agent dd { margin: 0; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+#panel .agent dt { font: 600 10px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding-right: 12px; align-self: center; }
+#panel .agent dd { color: #DDE2EA; }
+#panel .mem { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+#panel .memTxt p { margin: 8px 0 0; color: #CDD3DC; line-height: 1.6; }
+#panel .memTxt h4 { margin: 18px 0 6px; font: 600 11px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+#panel .memTxt ul { margin: 0; padding-left: 18px; color: #CDD3DC; line-height: 1.55; font-size: 14px; }
+#panel .memTxt li + li { margin-top: 6px; }
+#panel .vault { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid rgba(201,166,255,.35); background: #0D0F13; box-shadow: 0 18px 40px -20px rgba(0,0,0,.7); }
+#panel .vBar { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); background: #15171D; font: 600 11px var(--f-mono); letter-spacing: .06em; color: var(--muted); }
+#panel .vDots { display: inline-flex; gap: 5px; }
+#panel .vDots i { width: 8px; height: 8px; border-radius: 50%; background: #2D313A; }
+#panel .vMain { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); }
+#panel .vTree, #panel .vTree ul { list-style: none; margin: 0; padding: 0; }
+#panel .vTree { padding: 10px 8px; border-right: 1px solid var(--line); font-size: 12.5px; color: #B9C0CB; }
+#panel .vTree li { display: block; padding: 3px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#panel .vTree .ico { vertical-align: -2px; margin-right: 6px; color: #8B93A1; }
+#panel .vTree .dir.open > .ico, #panel .vTree .inbox > .ico { color: #C9A6FF; }
+#panel .vTree ul { padding-left: 12px; margin-top: 2px; }
+#panel .vTree li.on { background: rgba(201,166,255,.14); color: #ECEFF4; }
+#panel .vNote { margin: 0; padding: 12px 14px; font: 500 12px/1.65 var(--f-mono); color: #CDD3DC; white-space: pre-wrap; overflow-wrap: anywhere; }
+#panel .vNote .fm { color: #6B7380; }
+#panel .vNote .k { color: #8FB4FF; }
+#panel .vNote .ph { color: #6B7380; font-style: italic; }
+#panel .vNote .hd { color: #ECEFF4; font-weight: 600; }
+#panel .bQ { margin: 0 0 6px; font: 700 22px/1.25 var(--f-display); font-stretch: 105%; }
+#panel .steps { list-style: none; margin: 0 0 18px; padding: 0; counter-reset: st; position: relative; }
+#panel .steps::before { content: ''; position: absolute; left: 13px; top: 14px; bottom: 14px; border-left: 1px solid var(--line); }
+#panel .steps li { counter-increment: st; position: relative; display: grid; grid-template-columns: 28px 120px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 0; }
+#panel .steps li::before { content: counter(st); position: relative; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font: 700 12px var(--f-mono); color: var(--accent-ink); background: var(--c); align-self: center; }
+#panel .steps .sTag { font: 600 11px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--c); }
+#panel .steps p { margin: 0; color: #DDE2EA; line-height: 1.5; font-size: 14px; }
+#panel .bTry { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px 0 13px; border: 0; border-radius: 11px; background: var(--accent); color: var(--accent-ink); font: 700 14px var(--f-body); cursor: pointer; }
+#panel .prs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+#panel .pr h3 { margin: 12px 0 6px; font-size: 15px; }
+#panel .pr p { margin: 0; color: #CDD3DC; font-size: 13.5px; line-height: 1.5; }
+
+@media (max-width: 760px) {
+  #top h1 { font-size: 34px; }
+  #top p { font-size: 13px; }
+  #feed { display: none; }
+  #parts button small { display: none; }
+  #panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; height: 70%; padding: 16px 14px 0 16px; }
+  #panel.closed { transform: translateY(calc(100% + 30px)); }
+  #panel h2 { font-size: 24px; }
+  .nl { display: none; }
+  #panel .layers { grid-template-columns: minmax(0, 1fr); }
+  #panel .rail { display: none; }
+  #panel .pair, #panel .mem, #panel .vMain { grid-template-columns: minmax(0, 1fr); }
+  #panel .vTree { border-right: 0; border-bottom: 1px solid var(--line); }
+  #panel .steps li { grid-template-columns: 28px minmax(0, 1fr); }
+  #panel .steps li p { grid-column: 2; }
+  #panel .lHead { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { #panel { transition: none; } #feed li { animation: none; } #feed .fh i { animation: none; } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="top" class="hud">
+  <a id="back" href="index.html"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Volver al visor</a>
+  <div class="kicker">Gesture Guide · arquitectura propuesta</div>
+  <h1>Cerebro</h1>
+  <p>Cómo piensa el robot guía: una arquitectura multicapa con agentes especializados, un orquestador y su memoria en una bóveda de Obsidian. <b>Pincha una parte del cerebro</b> para abrirla; los puntos que viajan son los agentes hablándose.</p>
+</header>
+
+<section id="feed" class="hud" aria-label="Actividad de los agentes">
+  <div class="fh"><i></i>Agentes en marcha</div>
+  <p class="fq" id="fq"></p>
+  <ol id="fl"></ol>
+</section>
+
+<nav id="parts" class="hud" aria-label="Partes del cerebro"></nav>
+<div id="tip" role="tooltip"></div>
+
+<aside id="panel" class="hud closed" aria-labelledby="pTitle" aria-hidden="true">
+  <div class="pTop">
+    <div><div class="kicker" id="pKick"></div><h2 id="pTitle"></h2></div>
+    <button id="pClose" aria-label="Cerrar">×</button>
+  </div>
+  <p class="pLead" id="pLead"></p>
+  <div class="pNav"><button id="pPrev">← Anterior</button><button id="pNext">Siguiente →</button></div>
+  <div class="bBody" id="pBody">
+    <div class="sec" id="sec-capas" hidden>
+
+      <p class="bIntro">Seis capas, de la más reflexiva a la más rápida. Lo que el robot percibe sube; lo que decide baja, y la capa de control tiene siempre la última palabra.</p>
+      <div class="layers">
+        <div class="rail up" aria-hidden="true"><span>Percibe</span></div>
+        <div class="stack"><article class="layer" style="--c: #F5C518"><div class="lHead"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M17.6 6.5a3 3 0 0 0 .4-1.4"/><path d="M6 5.1a3 3 0 0 0 .4 1.4"/><path d="M6 18a4 4 0 0 1-2-.5"/><path d="M20 17.5a4 4 0 0 1-2 .5"/></svg></span><div class="lName"><h3>Cerebro</h3><p>Orquestación y memoria</p></div><span class="st prop">Propuesta</span></div><p class="lTxt">Recibe cada turno de la conversación, decide qué agentes intervienen, une sus respuestas en una sola y consulta la memoria.</p><div class="lChips"><span>Orquestador</span><span>Memoria de trabajo</span><span>Bóveda de Obsidian</span></div></article><article class="layer" style="--c: #C9A6FF"><div class="lHead"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v3M12 11l-5.5 5.5M12 11l5.5 5.5"/></svg></span><div class="lName"><h3>Agentes</h3><p>Especialistas</p></div><span class="st parte">En parte</span></div><p class="lTxt">Cada uno resuelve una parte: dónde está algo, qué contar, en qué idioma, qué gesto hacer, si es seguro y qué conviene recordar.</p><div class="lChips"><span>Guía</span><span>Conocimiento</span><span>Idiomas</span><span>Gestos</span><span>Seguridad</span><span>Memoria</span></div><p class="lHoy"><b>Hoy:</b> un coreógrafo (Gemini Robotics ER 2) decide qué gesto, hacia qué punto y en qué palabra.</p></article><article class="layer" style="--c: #8FB4FF"><div class="lHead"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><div class="lName"><h3>Diálogo</h3><p>Comprensión</p></div><span class="st hoy">En el prototipo</span></div><p class="lTxt">Entiende la intención y el idioma de cada pregunta y mantiene el hilo de la conversación.</p><div class="lChips"><span>Intención</span><span>Idioma</span><span>Contexto</span></div><p class="lHoy"><b>Hoy:</b> un guía conversacional que ve la obra, decide qué decir y responde en varios idiomas.</p></article><div class="pair"><article class="layer" style="--c: #9FD8FF"><div class="lHead"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><div class="lName"><h3>Percepción</h3><p>Entrada</p></div><span class="st hoy">En el prototipo</span></div><p class="lTxt">Ve y oye: detecta a la persona, hacia dónde mira y qué dice.</p><div class="lChips"><span>Cámara</span><span>Micrófonos</span><span>Voz a texto</span></div><p class="lHoy"><b>Hoy:</b> cámara, micrófono y transcripción local con Whisper.</p></article><article class="layer" style="--c: #FF9FD2"><div class="lHead"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></span><div class="lName"><h3>Expresión</h3><p>Salida</p></div><span class="st hoy">En el prototipo</span></div><p class="lTxt">Habla, muestra su cara con subtítulos y gesticula, sincronizado palabra a palabra.</p><div class="lChips"><span>Voz</span><span>Cara y subtítulos</span><span>Gestos</span><span>Puntero</span></div><p class="lHoy"><b>Hoy:</b> voz con marcas de palabra y gestos anclados al audio.</p></article></div><article class="layer" style="--c: #6FD39A"><div class="lHead"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><div class="lName"><h3>Control y seguridad</h3><p>Tiempo real</p></div><span class="st hoy">En el prototipo</span></div><p class="lTxt">Convierte cada gesto en movimiento de los servos con límites y parada segura, usando solo lo que miden los sensores del robot.</p><div class="lChips"><span>Cinemática inversa</span><span>Límites</span><span>Parada segura</span><span>Simulación MuJoCo</span></div><p class="lHoy"><b>Hoy:</b> control sensorial probado en simulación; los brazos reales están pendientes de prueba y calibración.</p></article></div>
+        <div class="rail down" aria-hidden="true"><span>Actúa</span></div>
+      </div>
+    </div>
+    <div class="sec" id="sec-agentes" hidden>
+
+      <article class="hub"><span class="lIco"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M17.6 6.5a3 3 0 0 0 .4-1.4"/><path d="M6 5.1a3 3 0 0 0 .4 1.4"/><path d="M6 18a4 4 0 0 1-2-.5"/><path d="M20 17.5a4 4 0 0 1-2 .5"/></svg></span><div><h3>Orquestador <small>· el cerebro</small></h3><p>Escucha cada turno, reparte el trabajo entre los agentes, comprueba que sus respuestas encajan y devuelve una sola: qué decir, qué enseñar en la pantalla y qué gesto hacer.</p></div></article>
+      <div class="bus" aria-hidden="true"></div>
+      <div class="agents"><article class="agent" style="--c: #C9A6FF"><div class="aHead"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span><h3>Guía</h3></div><p>Resuelve «dónde está» y «cómo llego».</p><dl><dt>Consulta</dt><dd>Lugares</dd><dt>Entrega</dt><dd>La respuesta y el punto que hay que señalar.</dd></dl></article><article class="agent" style="--c: #C9A6FF"><div class="aHead"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span><h3>Conocimiento</h3></div><p>Explica obras, exposiciones, estudios o servicios.</p><dl><dt>Consulta</dt><dd>Contenido y Preguntas frecuentes</dd><dt>Entrega</dt><dd>Una explicación breve, con la nota de la que sale.</dd></dl></article><article class="agent" style="--c: #C9A6FF"><div class="aHead"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg></span><h3>Idiomas</h3></div><p>Detecta el idioma de la persona y adapta la respuesta y el tono.</p><dl><dt>Consulta</dt><dd>Idiomas (glosario)</dd><dt>Entrega</dt><dd>El texto en el idioma de quien pregunta.</dd></dl></article><article class="agent" style="--c: #C9A6FF"><div class="aHead"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg></span><h3>Gestos</h3></div><p>Convierte la respuesta en movimiento: qué señalar, con qué brazo y en qué palabra.</p><dl><dt>Consulta</dt><dd>Las posiciones de cada lugar</dd><dt>Entrega</dt><dd>Una coreografía que valida la capa de control.</dd></dl><p class="lHoy"><b>Hoy:</b> lo hace el coreógrafo, Gemini Robotics ER 2.</p></article><article class="agent" style="--c: #C9A6FF"><div class="aHead"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><h3>Seguridad</h3></div><p>Revisa gestos y frases antes de que salgan; puede frenarlos.</p><dl><dt>Consulta</dt><dd>Normas</dd><dt>Entrega</dt><dd>Visto bueno o veto.</dd></dl></article><article class="agent" style="--c: #C9A6FF"><div class="aHead"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4a2 2 0 0 1 2-2h12v20H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg></span><h3>Memoria</h3></div><p>Resume cada sesión y propone notas nuevas para que las revise una persona.</p><dl><dt>Consulta</dt><dd>Bandeja de entrada (lee y escribe)</dd><dt>Entrega</dt><dd>Temas frecuentes, sin datos personales.</dd></dl></article></div>
+    </div>
+    <div class="sec" id="sec-memoria" hidden>
+
+      <div class="mem">
+        <div class="memTxt">
+          <h3>Una bóveda de Obsidian como memoria</h3>
+          <p>Todo lo que el robot sabe vive en una bóveda de Obsidian: notas en Markdown enlazadas entre sí. Es la memoria a largo plazo del cerebro y, a la vez, el sitio donde el personal actualiza los contenidos sin tocar código.</p>
+          <h4>Por qué Obsidian</h4>
+          <ul>
+            <li>Archivos Markdown abiertos: los leen igual las personas y los agentes, sin depender de ningún proveedor.</li>
+            <li>Los enlaces <span class="wl">[[entre notas]]</span> forman un grafo: del lugar a lo que hay cerca, de la obra a su autor.</li>
+            <li>Las propiedades de cada nota (tipo, idiomas, punto que señalar) son datos que los agentes usan directamente.</li>
+            <li>Funciona sin conexión y se versiona con Git: cada cambio queda registrado y se puede deshacer.</li>
+          </ul>
+          <h4>Cómo la usan los agentes</h4>
+          <ul>
+            <li>Buscan por enlaces, propiedades y texto, y responden citando la nota.</li>
+            <li>Si algo no está en la bóveda, el robot lo dice en vez de inventarlo.</li>
+            <li>El agente de memoria deja propuestas en «Bandeja de entrada»; solo pasan a la bóveda cuando una persona las aprueba.</li>
+          </ul>
+        </div>
+        <figure class="vault" aria-label="Ejemplo de bóveda de Obsidian: carpetas y la nota de la secretaría">
+        <div class="vBar"><span class="vDots" aria-hidden="true"><i></i><i></i><i></i></span><span>Bóveda · gesture-guide</span></div>
+        <div class="vMain">
+          <ul class="vTree">
+            <li class="dir open"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>Lugares
+              <ul><li class="on"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Secretaría</li><li><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Salida</li><li><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Planos de plantas</li><li><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Exposición</li></ul></li>
+            <li class="dir"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>Contenido</li><li class="dir"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>Preguntas frecuentes</li><li class="dir"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>Idiomas</li>
+            <li class="dir"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>Normas</li><li class="dir"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>Personalidad</li><li class="dir inbox"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>Bandeja de entrada</li>
+          </ul>
+          <pre class="vNote"><span class="fm">---</span>
+<span class="k">tipo:</span> lugar
+<span class="k">edificio:</span> ESI · hall
+<span class="k">señalar:</span> [-12, 1.2, 0]
+<span class="k">idiomas:</span> [es, en]
+<span class="k">horario:</span> <span class="ph">por completar</span>
+<span class="k">relacionado:</span> <span class="wl">[[Salida]]</span>, <span class="wl">[[Planos de plantas]]</span>
+<span class="fm">---</span>
+<span class="hd"># Secretaría</span>
+Al fondo del pasillo que sale
+de la entrada.
+Ver también <span class="wl">[[Planos de plantas]]</span>.</pre>
+        </div>
+      </figure>
+      </div>
+    </div>
+    <div class="sec" id="sec-ejemplo" hidden>
+
+      <p class="bQ">«¿Dónde está la secretaría?»</p>
+      <p class="bIntro">Una pregunta recorre todas las capas en un instante:</p>
+      <ol class="steps"><li style="--c: #9FD8FF"><span class="sTag">Percepción</span><p>La cámara ve que alguien se acerca y mira al robot; el micrófono recoge la pregunta y la pasa a texto.</p></li><li style="--c: #8FB4FF"><span class="sTag">Diálogo</span><p>Intención: orientación. Idioma: español. Lugar: secretaría.</p></li><li style="--c: #F5C518"><span class="sTag">Cerebro</span><p>El orquestador llama al agente guía, que abre la nota <span class="wl">[[Secretaría]]</span> de la bóveda.</p></li><li style="--c: #C9A6FF"><span class="sTag">Agentes</span><p>Guía redacta la respuesta; Gestos decide señalar con el brazo derecho al decir «secretaría»; Seguridad da el visto bueno.</p></li><li style="--c: #FF9FD2"><span class="sTag">Expresión</span><p>El robot lo dice, enseña la foto del sitio en su pantalla con subtítulos y señala hacia el pasillo.</p></li><li style="--c: #6FD39A"><span class="sTag">Control</span><p>La cinemática inversa lleva el brazo dentro de sus límites; si alguien se acerca demasiado, se detiene.</p></li><li style="--c: #F5C518"><span class="sTag">Memoria</span><p>Se anota el tema, «secretaría», sin ningún dato de la persona.</p></li></ol>
+      <button id="brainTry" class="bTry"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg>Verlo en el visor</button>
+    </div>
+    <div class="sec" id="sec-principios" hidden>
+
+      <div class="prs"><article class="pr"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><h3>Seguridad primero</h3><p>La capa de control tiene la última palabra: el cerebro pide gestos, nunca mueve los motores directamente.</p></article><article class="pr"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><h3>Control solo con sensores</h3><p>El movimiento se decide con lo que miden los sensores del robot, igual en simulación que en el robot real.</p></article><article class="pr"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21c3 0 7-1 7-8V5H3v8h4"/><path d="M14 21c3 0 7-1 7-8V5h-7v8h4"/></svg></span><h3>Respuestas con fuente</h3><p>Cada respuesta sale de una nota de la bóveda. Si algo no está, el robot lo dice en vez de inventarlo.</p></article><article class="pr"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><h3>Privacidad</h3><p>No guarda caras ni voces. La memoria recoge temas, nunca datos personales.</p></article><article class="pr"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><h3>Las personas mandan en el contenido</h3><p>El personal edita la bóveda con Obsidian, sin programar; lo que propone el robot pasa por revisión.</p></article><article class="pr"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg></span><h3>Modular</h3><p>Cada agente se puede mejorar o sustituir sin tocar los demás.</p></article><article class="pr"><span class="lIco"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 13a10 10 0 0 1 5.2-2.8"/><path d="M19 13a10 10 0 0 0-2.3-1.7"/><path d="M2 8.8a15 15 0 0 1 4.2-2.6"/><path d="M10.7 5c4-.4 8.1.9 11.3 3.8"/><path d="M12 20h.01"/></svg></span><h3>Si falla la red</h3><p>Los reflejos y la seguridad funcionan en el propio robot; sin conexión pasa a un modo básico con respuestas preparadas.</p></article></div>
+    </div>
+    <p class="bNote">Arquitectura propuesta. Lo marcado «En el prototipo» ya existe en el código del proyecto; lo demás describe hacia dónde va.</p>
+  </div>
+</aside>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = (id) => document.getElementById(id);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* ---------- the parts of the brain and the section each one opens (brain axes: x to the brain's right, y up, +z = front) ---------- */
+const REG = [
+  { id: 'capas', short: 'Capas', name: 'Estructura multicapa', lobe: 'Lóbulo frontal', color: '#F5C518', anchor: V(0.05, 0.42, 0.86),
+    lead: 'Seis capas, de la más reflexiva a la más rápida: lo que el robot percibe sube y lo que decide baja. Como el lóbulo frontal, aquí se planifica.' },
+  { id: 'agentes', short: 'Agentes', name: 'Agentes y orquestador', lobe: 'Lóbulo parietal', color: '#C9A6FF', anchor: V(0.05, 0.7, -0.1),
+    lead: 'Un orquestador reparte cada turno entre agentes especializados y une sus respuestas en una sola. Son los nodos por los que pasan los puntos de luz.' },
+  { id: 'memoria', short: 'Memoria', name: 'Memoria · base de datos', lobe: 'Lóbulo temporal', color: '#4FF0D0', anchor: V(0.72, -0.2, 0.18),
+    lead: 'La memoria a largo plazo es una bóveda de Obsidian: notas en Markdown enlazadas que leen igual las personas y los agentes.' },
+  { id: 'ejemplo', short: 'Un ejemplo', name: 'Un ejemplo, capa a capa', lobe: 'Lóbulo occipital', color: '#FF9FD2', anchor: V(0.05, 0.25, -0.92),
+    lead: 'Lo que ve la cámara entra por aquí. Una pregunta real recorre todas las capas en un instante; es la misma que repiten los puntos de luz.' },
+  { id: 'principios', short: 'Principios', name: 'Principios y seguridad', lobe: 'Cerebelo y tronco', color: '#6FD39A', anchor: V(0, -0.52, -0.72),
+    lead: 'Como el cerebelo, que coordina y frena el movimiento: las reglas que nunca se saltan, empezando por la seguridad.' },
+];
+const SEC = { capas: 'sec-capas', agentes: 'sec-agentes', memoria: 'sec-memoria', ejemplo: 'sec-ejemplo', principios: 'sec-principios' };
+
+/* ---------- renderer, camera, bloom ---------- */
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const DPR = Math.min(devicePixelRatio, 1.5);
+renderer.setPixelRatio(DPR); renderer.setSize(innerWidth, innerHeight); renderer.setClearColor(0x000000, 1);
+stage.appendChild(renderer.domElement);
+
+// lost graphics (the GPU ran out of memory, a driver reset…): instead of a black page, say so and reload
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  const d = document.createElement('div'); d.id = 'glLost';
+  d.style.cssText = 'position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(0,0,0,.82);color:#ECEFF4;font:600 16px Inter,Arial,sans-serif;text-align:center;padding:24px';
+  d.textContent = 'Se han perdido los gráficos (poca memoria en el equipo). Recargando…'; document.body.appendChild(d);
+  // reload once; if the graphics are lost again within a minute, stop and offer a button instead (no reload loop flashing the page)
+  let last = 0; try { last = +sessionStorage.getItem('gg.glLost') || 0; } catch (err) { /* storage blocked */ }
+  // a tab in the background never reloads on its own: it would take the graphics from the tab in front (and that one from the next…)
+  const reload = () => { try { sessionStorage.setItem('gg.glLost', Date.now()); } catch (err) { /* storage blocked */ } setTimeout(() => location.reload(), 800); };
+  if (Date.now() - last > 60000) { if (document.visibilityState === 'visible') reload(); else document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reload(); }, { once: true }); }
+  else { d.textContent = 'Se han perdido los gráficos otra vez: el equipo va justo de memoria. Cierra otras pestañas o programas y '; const b = document.createElement('button'); b.textContent = 'recarga'; b.style.cssText = 'margin-left:6px;font:inherit;padding:6px 12px;border-radius:8px;border:0;background:#F5C518;color:#17140A;cursor:pointer'; b.onclick = () => location.reload(); d.appendChild(b); }
+});
+// adaptive resolution: if frames get slow, render fewer pixels (down to 1 pixel per CSS pixel)
+const perf = { t: performance.now(), n: 0, pr: renderer.getPixelRatio() };
+function perfTick(onChange) {
+  perf.n++; const now = performance.now(), el = now - perf.t;
+  if (el < 2000) return;
+  const ms = el / perf.n; perf.t = now; perf.n = 0;
+  if (ms > 26 && perf.pr > 1) { perf.pr = Math.max(1, +(perf.pr - 0.25).toFixed(2)); renderer.setPixelRatio(perf.pr); renderer.setSize(innerWidth, innerHeight); onChange?.(); }
+}
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.05, 60);
+const HOME = V(-2.55, 0.85, 2.15);
+camera.position.copy(HOME).multiplyScalar(innerWidth / innerHeight < 0.8 ? 1.45 : 1);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 2.0; controls.maxDistance = 7;
+controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.3; controls.target.set(0, 0.02, 0);
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(1);                  // the glow does not need full resolution
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.7, 0.5, 0.15);
+composer.addPass(bloom); composer.addPass(new OutputPass());
+
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rnd = mulberry(20261202);
+const unit = () => { const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u); return V(s * Math.cos(a), u, s * Math.sin(a)); };
+
+/* ---------- the brain: a cloud of points on the cortex, packed along the folds ---------- */
+const brain = new THREE.Group(); scene.add(brain);
+// folds: a few crossing waves; points gather where they cancel (thin lines like sulci) and the surface dips there
+const WAVES = Array.from({ length: 11 }, () => ({ k: unit().multiplyScalar(13 + rnd() * 8), ph: rnd() * 6.283 }));
+const fold = (p) => { let s = 0; for (const w of WAVES) s += Math.sin(w.k.x * p.x + w.k.y * p.y + w.k.z * p.z + w.ph); return s / Math.sqrt(WAVES.length); };
+const HEMI = [-1, 1].map(sx => ({ c: V(0.31 * sx, 0.12, 0), r: V(0.37, 0.53, 0.87), sx }));
+const TEMP = [-1, 1].map(sx => ({ c: V(0.38 * sx, -0.17, 0.1), r: V(0.25, 0.21, 0.48), sx }));
+const CEREBELLUM = { c: V(0, -0.34, -0.6), r: V(0.5, 0.22, 0.3) };
+const inside = (p, e, k = 1) => ((p.x - e.c.x) / (e.r.x * k)) ** 2 + ((p.y - e.c.y) / (e.r.y * k)) ** 2 + ((p.z - e.c.z) / (e.r.z * k)) ** 2 < 1;
+const inCerebrum = (p, k = 1) => HEMI.some(h => inside(p, h, k));
+function regionOf(p, deep) {
+  if (deep === 'cb') return 4;
+  if (p.z > 0.3) return 0;               // frontal → layers
+  if (p.z < -0.42) return 3;             // occipital → the example (vision)
+  return p.y > 0.0 ? 1 : 2;              // parietal → agents · temporal → memory
+}
+const P = [], R = [], RN = [], S = [], N = [];
+let NC = V(0, 0, 0);                    // centre of the part being sampled: its points' normal points away from it
+function push(p, reg, size) { P.push(p.x, p.y, p.z); R.push(reg); RN.push(rnd()); S.push(size); const n = p.clone().sub(NC).normalize(); N.push(n.x, n.y, n.z); }
+function shellPoint(e, dent) {
+  const d = unit(); const p = V(e.c.x + d.x * e.r.x, e.c.y + d.y * e.r.y, e.c.z + d.z * e.r.z);
+  if (dent) {
+    if (p.y < e.c.y - 0.2) p.y = e.c.y - 0.2 + (p.y - (e.c.y - 0.2)) * 0.55;          // flatter underneath
+    if (p.z < 0) p.x = e.c.x + (p.x - e.c.x) * (1 + 0.14 * p.z);                    // narrower towards the back
+  }
+  return p;
+}
+// cerebrum: two hemispheres with a fissure between them
+for (let n = 0; n < 2 * 16000; n++) {
+  const h = HEMI[n & 1], p = shellPoint(h, true); NC = h.c;
+  if (h.sx * p.x < 0.03) continue;                                                     // the fissure between the hemispheres
+  const f = fold(p), line = Math.exp(-(((f / 0.26)) ** 2));
+  if (rnd() > 0.1 + 0.9 * line) continue;
+  const c = p.clone().sub(h.c); p.addScaledVector(c.normalize(), -0.035 * Math.exp(-(((f / 0.4)) ** 2)));
+  push(p, regionOf(p), 0.0058 + 0.0034 * line);
+}
+// temporal lobes: the bulge below each side
+for (let n = 0; n < 2 * 3800; n++) {
+  const t = TEMP[n & 1], p = shellPoint(t, false); NC = t.c;
+  if (inCerebrum(p, 0.97) || p.y > 0.0) continue;
+  const f = fold(p), line = Math.exp(-(((f / 0.26)) ** 2)); if (rnd() > 0.1 + 0.9 * line) continue;
+  push(p, p.z < -0.42 ? 3 : 2, 0.0058 + 0.0034 * line);
+}
+// cerebellum: fine horizontal folds, and the brainstem
+for (let n = 0; n < 5600; n++) {
+  const p = shellPoint(CEREBELLUM, false); NC = CEREBELLUM.c;
+  if (inCerebrum(p, 0.98) || TEMP.some(t => inside(p, t, 0.98))) continue;
+  const g = Math.sin(p.y * 75 + Math.abs(p.x) * 6); if (rnd() > 0.05 + 0.95 * Math.exp(-(((g / 0.35)) ** 2))) continue;
+  push(p, 4, 0.004 + 0.002 * rnd());
+}
+for (let n = 0; n < 1400; n++) {
+  const t = rnd(), a = rnd() * 6.283, r = 0.125 - 0.035 * t; NC = V(0, -0.36 - 0.62 * t, -0.42 + 0.1 * t);
+  if (rnd() > 0.5) continue; push(V(Math.cos(a) * r, -0.36 - 0.62 * t, -0.42 + 0.1 * t + Math.sin(a) * r), 4, 0.0035);
+}
+// a faint volume inside: depth for the hologram
+for (let n = 0; n < 1400; n++) {
+  const h = HEMI[n & 1]; NC = V(0, 9, 0); const d = unit().multiplyScalar(Math.cbrt(rnd()) * 0.92), p = V(h.c.x + d.x * h.r.x, h.c.y + d.y * h.r.y, h.c.z + d.z * h.r.z);
+  if (h.sx * p.x < 0.03) continue; push(p, regionOf(p), 0.003);
+}
+const brainGeo = new THREE.BufferGeometry();
+brainGeo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+brainGeo.setAttribute('aRegion', new THREE.Float32BufferAttribute(R, 1));
+brainGeo.setAttribute('aRnd', new THREE.Float32BufferAttribute(RN, 1));
+brainGeo.setAttribute('aSize', new THREE.Float32BufferAttribute(S, 1));
+brainGeo.setAttribute('aNormal', new THREE.Float32BufferAttribute(N, 3));
+const glow = REG.map(() => ({ cur: 0, to: 0 }));
+const brainMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uColors: { value: REG.map(r => new THREE.Color(r.color)) }, uGlow: { value: REG.map(() => 0) }, uFocus: { value: 0 },
+    uScale: { value: 1 } },
+  vertexShader: `attribute float aRegion; attribute float aRnd; attribute float aSize; attribute vec3 aNormal;
+    uniform float uTime; uniform vec3 uColors[5]; uniform float uGlow[5]; uniform float uFocus; uniform float uScale;
+    varying vec3 vCol;
+    void main() {
+      int r = int(aRegion + 0.5); vec3 rc = uColors[r]; float g = uGlow[r];
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      float tw = 0.88 + 0.12 * sin(uTime * (0.35 + aRnd * 0.5) + aRnd * 60.0);        // a slow, gentle shimmer (a fast one read as flicker)
+      float scanY = mod(uTime * 0.32, 2.6) - 1.25;                                   // a slow scan line going up
+      float scan = smoothstep(0.07, 0.0, abs(position.y - scanY));
+      vec3 base = vec3(0.32, 0.78, 1.0);
+      vec3 nv = normalize(normalMatrix * aNormal); float rim = pow(1.0 - abs(dot(nv, normalize(-mv.xyz))), 2.2);     // the outline of the brain glows, like a hologram
+      vec3 col = (mix(base, rc, 0.3 + 0.6 * g) * (0.5 + 0.4 * tw + 0.9 * g) * (0.45 + 1.5 * rim) + vec3(0.55, 0.9, 1.0) * scan * 0.35) * 0.4;
+      col *= mix(1.0, 0.38 + 0.62 * g, uFocus);                                       // with a part open, the rest dims
+      float sz = aSize * uScale * (1.0 + 0.35 * g) / -mv.z;
+      vCol = col * clamp(sz / 2.0, 0.3, 1.0);           // points smaller than 2 px would pop in and out as the brain turns: they stay 2 px and dim instead
+      gl_PointSize = max(sz, 2.0);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `varying vec3 vCol;
+    void main() { float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; float a = smoothstep(0.5, 0.05, d); gl_FragColor = vec4(vCol * a, 1.0); }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const brainPts = new THREE.Points(brainGeo, brainMat); brain.add(brainPts);
+
+/* ---------- hologram projector: rings and a cone of light under the brain, dust around ---------- */
+const holo = new THREE.Group(); holo.position.y = -1.18; scene.add(holo);
+const ringMat = (o) => new THREE.MeshBasicMaterial({ color: 0x59D8FF, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const rings = [[0.55, 0.012, 0.9], [0.82, 0.006, 0.55], [1.12, 0.004, 0.35], [1.45, 0.003, 0.22]].map(([r, w, o]) => { const m = new THREE.Mesh(new THREE.RingGeometry(r - w, r + w, 128), ringMat(o)); m.rotation.x = -Math.PI / 2; holo.add(m); return m; });
+{ const ticks = new THREE.Group(); for (let i = 0; i < 48; i++) { const t = new THREE.Mesh(new THREE.PlaneGeometry(0.008, 0.06), ringMat(0.5)); const a = i / 48 * Math.PI * 2; t.position.set(Math.cos(a) * 0.95, 0, Math.sin(a) * 0.95); t.rotation.set(-Math.PI / 2, 0, -a); ticks.add(t); } holo.add(ticks); rings.push(ticks); }
+const cone = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.5, 1.0, 64, 1, true), new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform float uTime; varying vec2 vUv; void main() { float a = pow(1.0 - vUv.y, 1.6) * 0.08; gl_FragColor = vec4(vec3(0.35, 0.85, 1.0) * a, 1.0); }',
+}));
+cone.position.y = 0.5; holo.add(cone);
+const dust = (() => { const n = 700, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const d = unit().multiplyScalar(1.3 + rnd() * 2.2); a.set([d.x, d.y * 0.7, d.z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color: 0x2a6f8f, size: 2, sizeAttenuation: false, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })); })();
+scene.add(dust);
+
+/* ---------- the agents: nodes inside the brain, joined by fibres; bright dots travel along them ---------- */
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.75)'); g.addColorStop(0.6, 'rgba(255,255,255,0.15)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const NODES = {
+  orq:        { name: 'Orquestador', pos: V(0, 0.2, 0.04), color: '#F5C518', reg: 1, big: true },
+  percepcion: { name: 'Percepción', pos: V(0.02, 0.22, -0.74), color: '#9FD8FF', reg: 3 },
+  dialogo:    { name: 'Diálogo', pos: V(-0.52, -0.06, -0.02), color: '#8FB4FF', reg: 0 },
+  guia:       { name: 'Guía', pos: V(0.32, 0.42, 0.5), color: '#C9A6FF', reg: 1 },
+  conocimiento: { name: 'Conocimiento', pos: V(0.55, 0.16, -0.18), color: '#C9A6FF', reg: 1 },
+  idiomas:    { name: 'Idiomas', pos: V(-0.4, 0.44, 0.28), color: '#C9A6FF', reg: 1 },
+  gestos:     { name: 'Gestos', pos: V(0.2, 0.6, -0.2), color: '#C9A6FF', reg: 1 },
+  seguridad:  { name: 'Seguridad', pos: V(-0.24, 0.52, -0.42), color: '#C9A6FF', reg: 1 },
+  memoria:    { name: 'Memoria', pos: V(0.3, -0.1, -0.2), color: '#4FF0D0', reg: 2 },
+  boveda:     { name: 'Bóveda Obsidian', pos: V(0.5, -0.24, 0.2), color: '#4FF0D0', reg: 2, big: true },
+  expresion:  { name: 'Expresión', pos: V(-0.46, 0.14, 0.58), color: '#FF9FD2', reg: 0 },
+  control:    { name: 'Control', pos: V(0, -0.36, -0.58), color: '#6FD39A', reg: 4 },
+};
+const nodeGroup = new THREE.Group(); brain.add(nodeGroup);
+for (const [id, n] of Object.entries(NODES)) {
+  n.id = id; n.col = new THREE.Color(n.color); n.flash = 0;
+  n.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: n.col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55 }));
+  n.core = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  n.base = n.big ? 0.13 : 0.09; n.halo.scale.setScalar(n.base * 1.5); n.core.scale.setScalar(n.base * 0.45);
+  n.halo.position.copy(n.pos); n.core.position.copy(n.pos); n.halo.userData.node = id; n.core.userData.node = id;
+  nodeGroup.add(n.halo, n.core);
+}
+// fibres: curved, bowing away from the middle
+const EDGES = [['percepcion', 'orq'], ['orq', 'dialogo'], ['orq', 'guia'], ['orq', 'conocimiento'], ['orq', 'idiomas'], ['orq', 'gestos'], ['orq', 'seguridad'], ['orq', 'memoria'], ['orq', 'expresion'], ['orq', 'control'],
+  ['guia', 'boveda'], ['conocimiento', 'boveda'], ['memoria', 'boveda'], ['gestos', 'seguridad'], ['gestos', 'control'], ['percepcion', 'dialogo'], ['idiomas', 'dialogo'], ['expresion', 'gestos'], ['seguridad', 'control']];
+const edgeKey = (a, b) => a + '>' + b;
+const CURVES = {};
+const fibreMat = new THREE.LineBasicMaterial({ color: 0x3fa9d6, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
+for (const [a, b] of EDGES) {
+  const pa = NODES[a].pos, pb = NODES[b].pos, mid = pa.clone().add(pb).multiplyScalar(0.5);
+  const out = mid.clone().setY(mid.y * 0.6); if (out.lengthSq() < 1e-4) out.set(0, 1, 0);
+  const ctrl = mid.clone().addScaledVector(out.normalize(), 0.12 + 0.1 * pa.distanceTo(pb)).add(V((rnd() - 0.5) * 0.08, 0.06, (rnd() - 0.5) * 0.08));
+  const c = new THREE.QuadraticBezierCurve3(pa.clone(), ctrl, pb.clone());
+  CURVES[edgeKey(a, b)] = { c, rev: false }; CURVES[edgeKey(b, a)] = { c, rev: true };
+  brain.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(48)), fibreMat));
+}
+// travelling dots: a pool of sprites, each with a short tail
+const packets = [], PACKET_POOL = 90, TAIL = 4;
+const pktGroup = new THREE.Group(); brain.add(pktGroup);
+for (let i = 0; i < PACKET_POOL; i++) {
+  const sprites = Array.from({ length: TAIL }, (_, k) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); s.visible = false; pktGroup.add(s); s.userData.k = k; return s; });
+  packets.push({ on: false, sprites });
+}
+function send(a, b, { dur = 0.75, size = 1, dim = false, onArrive = null } = {}) {
+  const e = CURVES[edgeKey(a, b)]; if (!e) return;
+  const p = packets.find(q => !q.on); if (!p) return;
+  Object.assign(p, { on: true, e, t: 0, dur: reduceMotion ? dur * 2 : dur, to: b, size, dim, onArrive, col: NODES[a].col.clone().lerp(new THREE.Color(0xffffff), 0.25) });
+  p.sprites.forEach(s => { s.visible = true; s.material.color.copy(p.col); });
+}
+function tickPackets(dt) {
+  for (const p of packets) {
+    if (!p.on) continue;
+    p.t += dt / p.dur;
+    if (p.t >= 1) { p.on = false; p.sprites.forEach(s => { s.visible = false; }); const n = NODES[p.to]; n.flash = Math.min(1.4, n.flash + (p.dim ? 0.35 : 1)); p.onArrive?.(); continue; }
+    p.sprites.forEach((s, k) => {
+      const t = Math.max(0, p.t - k * 0.045), u = p.e.rev ? 1 - t : t; s.position.copy(p.e.c.getPoint(u));
+      const sc = (p.dim ? 0.05 : 0.085) * p.size * (1 - k * 0.2); s.scale.setScalar(sc); s.material.opacity = (p.dim ? 0.45 : 1) * (1 - k * 0.24);
+    });
+  }
+}
+
+/* ---------- a conversation turn, replayed: the dots follow it and the log tells it ---------- */
+const TURNS = [
+  { q: '«¿Dónde está la secretaría?»', lang: 'español', nota: '[[Secretaría]]', gesto: 'señalar al decir «secretaría»', tema: 'secretaría' },
+  { q: '«Where is the exit?»', lang: 'inglés', nota: '[[Salida]]', gesto: 'señalar las puertas al decir «exit»', tema: 'salida' },
+  { q: '«¿Cómo llego a las aulas?»', lang: 'español', nota: '[[Aulas]]', gesto: 'señalar las escaleras', tema: 'aulas (recorrido en pantalla)' },
+];
+const script = (T) => [
+  [0.0, 'percepcion', 'orq', 'oye ' + T.q],
+  [0.85, 'orq', 'dialogo', '¿qué quiere?'],
+  [1.6, 'dialogo', 'orq', 'orientación · ' + T.lang],
+  [2.4, 'orq', 'guia', 'busca el lugar'], [2.45, 'orq', 'idiomas', 'responde en ' + T.lang],
+  [3.1, 'guia', 'boveda', 'abre ' + T.nota],
+  [3.85, 'boveda', 'guia', 'lugar y punto que señalar'],
+  [4.6, 'guia', 'orq', 'respuesta'], [4.65, 'idiomas', 'orq', 'texto en ' + T.lang],
+  [5.35, 'orq', 'gestos', T.gesto],
+  [6.05, 'gestos', 'seguridad', '¿es seguro?'],
+  [6.7, 'seguridad', 'orq', 'visto bueno'],
+  [7.35, 'orq', 'expresion', 'decirlo, con foto y subtítulos'], [7.4, 'orq', 'control', 'mover el brazo'],
+  [8.1, 'orq', 'memoria', 'anotar el tema: ' + T.tema],
+  [8.8, 'memoria', 'boveda', 'propuesta a la bandeja de entrada'],
+];
+let turnI = 0, turnT = -0.5, steps = script(TURNS[0]), stepI = 0, chatter = 0;
+const TURN_LEN = 10.6;
+function logHop(a, b, text) {
+  const li = document.createElement('li'), A = NODES[a], B = NODES[b];
+  li.innerHTML = `<span class="who" style="--a:${A.color};--b:${B.color}"><b>${A.name}</b><em>→</em><span>${B.name}</span></span><span class="what"></span>`;
+  li.querySelector('.what').textContent = text;
+  const ol = $('fl'); ol.prepend(li); while (ol.children.length > 5) ol.lastChild.remove();
+}
+function tickTurn(dt) {
+  turnT += dt;
+  if (turnT >= TURN_LEN) { turnT = 0; stepI = 0; turnI = (turnI + 1) % TURNS.length; steps = script(TURNS[turnI]); }
+  if (stepI === 0 && turnT >= 0) $('fq').textContent = TURNS[turnI].q;
+  while (stepI < steps.length && turnT >= steps[stepI][0]) { const [, a, b, txt] = steps[stepI++]; send(a, b, { dur: 0.7 }); logHop(a, b, txt); }
+  chatter -= dt;                                                    // background traffic: fainter dots on random fibres
+  if (chatter <= 0) { chatter = 0.12 + Math.random() * 0.22; const [a, b] = EDGES[Math.floor(Math.random() * EDGES.length)]; Math.random() < 0.5 ? send(a, b, { dur: 0.9 + Math.random() * 0.6, dim: true }) : send(b, a, { dur: 0.9 + Math.random() * 0.6, dim: true }); }
+}
+
+/* ---------- labels over the 3D ---------- */
+const labelBox = $('labels');
+const regLabels = REG.map((r, i) => {
+  const el = document.createElement('button'); el.className = 'rl'; el.style.setProperty('--c', r.color); el.innerHTML = `<i></i>${r.short}`; el.tabIndex = -1;
+  el.addEventListener('click', () => openPart(i)); el.addEventListener('pointerenter', () => setHover(i)); el.addEventListener('pointerleave', () => setHover(-1));
+  labelBox.appendChild(el); return el;
+});
+const nodeLabels = Object.values(NODES).map(n => { const el = document.createElement('div'); el.className = 'nl'; el.style.setProperty('--c', n.color); el.textContent = n.name; labelBox.appendChild(el); return { el, n }; });
+const _p = new THREE.Vector3(), _d = new THREE.Vector3(), _w = new THREE.Vector3();
+function place(el, p, dy = 0) {
+  _p.copy(p).project(camera); const w = innerWidth, h = innerHeight;
+  const vis = _p.z < 1 && Math.abs(_p.x) < 1.1 && Math.abs(_p.y) < 1.1; el.style.display = vis ? '' : 'none'; if (!vis) return;
+  el.style.transform = `translate(${((_p.x + 1) / 2 * w).toFixed(1)}px, ${((1 - _p.y) / 2 * h + dy).toFixed(1)}px) translate(-50%, -50%)`;
+}
+function updateLabels() {
+  const cam = camera.position.clone().sub(controls.target).normalize();
+  regLabels.forEach((el, i) => {
+    const a = REG[i].anchor, facing = _d.copy(a).normalize().dot(cam);
+    el.classList.toggle('back', facing < -0.15); el.classList.toggle('on', sel === i); el.classList.toggle('hov', hover === i);
+    place(el, _p.copy(a).multiplyScalar(1.18).add(brain.position));
+  });
+  for (const { el, n } of nodeLabels) {
+    const facing = _d.copy(n.pos).sub(controls.target).dot(cam);
+    el.classList.toggle('dim', facing < -0.1); el.classList.toggle('hide', sel >= 0 && n.reg !== sel && !(sel === 1 && n.id === 'orq'));
+    place(el, _w.copy(n.pos).add(brain.position), -16 - n.base * 60);
+  }
+}
+
+/* ---------- parts: hover, open, the panel ---------- */
+let hover = -1, sel = -1;
+const parts = $('parts');
+const partBtns = REG.map((r, i) => {
+  const b = document.createElement('button'); b.style.setProperty('--c', r.color); b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = `<i></i>${r.short}<small>${r.lobe.replace('Lóbulo ', '')}</small>`;
+  b.onclick = () => (sel === i ? closePanel() : openPart(i)); b.onpointerenter = () => setHover(i); b.onpointerleave = () => setHover(-1);
+  parts.appendChild(b); return b;
+});
+function setHover(i) { hover = i; partBtns.forEach((b, k) => b.classList.toggle('hov', k === i)); }
+let fly = null;
+const CENTRE = V(0, 0.02, 0);
+function flyTo(pos, target = CENTRE.clone(), dur = 1.2) { fly = { t: 0, dur: reduceMotion ? 0.01 : dur, r0: camera.position.clone().sub(controls.target), r1: pos.clone().sub(target), t0: controls.target.clone(), t1: target }; }
+// with the panel open the brain moves to the free part of the screen (left; on a portrait screen, the top). The camera and its target slide sideways
+// together (a view offset would be simpler, but the bloom pass does not follow it)
+function panelShift(rel) {
+  if (sel < 0) return V(0, 0, 0);
+  const f = rel.clone().negate().normalize(), right = new THREE.Vector3().crossVectors(f, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(right, f);
+  const d = rel.length(), t = Math.tan(camera.fov * Math.PI / 360), w = innerWidth, h = innerHeight;
+  if (w / h >= 0.8) { const pw = Math.min(600, w * 0.46) + 16; return right.multiplyScalar(d * t * (w / h) * pw / w); }
+  return up.multiplyScalar(-d * t * 0.62);
+}
+function openPart(i) {
+  const r = REG[i]; sel = i; controls.autoRotate = false;
+  partBtns.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  const pn = $('panel'); pn.style.setProperty('--c', r.color); pn.classList.remove('closed'); pn.setAttribute('aria-hidden', 'false'); document.body.classList.add('open');
+  $('pKick').textContent = r.lobe; $('pTitle').textContent = r.name; $('pLead').textContent = r.lead;
+  for (const [id, s] of Object.entries(SEC)) $(s).hidden = id !== r.id;
+  $('pBody').scrollTop = 0;
+  // turn the brain so that part faces the camera, from a little to the side
+  const dir = r.anchor.clone().normalize(); dir.y = Math.max(-0.35, Math.min(0.75, dir.y)); dir.normalize();
+  const side = V(-dir.z, 0, dir.x).multiplyScalar(0.35);
+  const rel = dir.add(side).normalize().multiplyScalar(innerWidth / innerHeight < 0.8 ? 4.8 : 3.55), sh = panelShift(rel);
+  flyTo(CENTRE.clone().add(rel).add(sh), CENTRE.clone().add(sh));
+}
+function closePanel() {
+  sel = -1; partBtns.forEach(b => b.setAttribute('aria-pressed', 'false'));
+  const pn = $('panel'); pn.classList.add('closed'); pn.setAttribute('aria-hidden', 'true'); document.body.classList.remove('open');
+  flyTo(CENTRE.clone().add(camera.position.clone().sub(controls.target)), CENTRE.clone(), 0.9);
+}
+$('pClose').onclick = closePanel;
+$('pPrev').onclick = () => openPart((Math.max(sel, 0) + REG.length - 1) % REG.length);
+$('pNext').onclick = () => openPart((Math.max(sel, 0) + 1) % REG.length);
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && sel >= 0) closePanel(); });
+
+// pointer: a part of the brain, or an agent's node
+const ray = new THREE.Raycaster(); ray.params.Points.threshold = 0.035;
+const mouse = new THREE.Vector2(); let lastPtr = null, downAt = null, ptrMoved = false, lastPick = 0;
+function pickAt(ev) {
+  const r = renderer.domElement.getBoundingClientRect(); mouse.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const n = ray.intersectObjects(nodeGroup.children, false)[0];
+  if (n) return { node: NODES[n.object.userData.node], reg: NODES[n.object.userData.node].reg };
+  const h = ray.intersectObject(brainPts, false)[0];
+  return h ? { reg: brainGeo.attributes.aRegion.getX(h.index) } : null;
+}
+const tip = $('tip');
+renderer.domElement.addEventListener('pointermove', (ev) => { lastPtr = ev; ptrMoved = true; });
+renderer.domElement.addEventListener('pointerleave', () => { lastPtr = null; setHover(-1); tip.classList.remove('on'); });
+renderer.domElement.addEventListener('pointerdown', (ev) => { downAt = [ev.clientX, ev.clientY]; controls.autoRotate = false; });
+renderer.domElement.addEventListener('pointerup', (ev) => {
+  if (!downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 6) return;
+  const h = pickAt(ev); if (h) openPart(h.reg); else if (sel >= 0) closePanel();
+});
+function hoverTick() {
+  if (!lastPtr || fly) return;
+  const now = performance.now(); if (!ptrMoved || now - lastPick < 80) return;      // picking among thousands of points: only when the pointer moved, ~12 times a second
+  ptrMoved = false; lastPick = now;
+  const h = pickAt(lastPtr); setHover(h ? h.reg : -1); renderer.domElement.classList.toggle('hot', !!h);
+  if (!h) { tip.classList.remove('on'); return; }
+  const r = REG[h.reg]; tip.style.setProperty('--c', r.color);
+  tip.innerHTML = h.node ? `${h.node.name}<small>${r.short} · pincha para abrir</small>` : `${r.name}<small>${r.lobe} · pincha para abrir</small>`;
+  tip.style.transform = `translate(${lastPtr.clientX + 16}px, ${lastPtr.clientY + 14}px)`; tip.classList.add('on');
+}
+
+// the worked example, live in the viewer (the tab that opened this one, if there is one)
+$('brainTry')?.addEventListener('click', () => {
+  const o = window.opener;
+  try { if (o && !o.closed && o.__gg) { o.__gg.setCase('uni'); setTimeout(() => o.__gg.hallZone('secretaria'), 700); window.close(); return; } } catch (e) { /* another origin */ }
+  location.href = 'index.html#secretaria';
+});
+$('back').addEventListener('click', (e) => { try { if (window.opener && !window.opener.closed) { e.preventDefault(); window.close(); } } catch (err) { /* follow the link */ } });
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock(); let time = 0;
+function resize() {
+  camera.aspect = innerWidth / innerHeight; renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); bloom.resolution.set(innerWidth, innerHeight);
+  brainMat.uniforms.uScale.value = innerHeight * DPR / (2 * Math.tan(camera.fov * Math.PI / 360)); camera.updateProjectionMatrix();
+  if (sel >= 0 && !fly) { const rel = camera.position.clone().sub(controls.target), sh = panelShift(rel); controls.target.copy(CENTRE).add(sh); camera.position.copy(controls.target).add(rel); }
+}
+addEventListener('resize', resize); resize();
+controls.addEventListener('change', () => { ptrMoved = true; });
+function loop() {
+  const dt = Math.min(0.05, clock.getDelta()); time += dt;
+  if (fly) { fly.t += dt; const k = Math.min(1, fly.t / fly.dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    controls.target.lerpVectors(fly.t0, fly.t1, e);       // the camera swings round the target, keeping its distance in between
+    camera.position.lerpVectors(fly.r0, fly.r1, e).normalize().multiplyScalar(THREE.MathUtils.lerp(fly.r0.length(), fly.r1.length(), e)).add(controls.target); if (k >= 1) fly = null; }
+  controls.update(); hoverTick();
+  for (let i = 0; i < REG.length; i++) { const g = glow[i]; g.to = sel === i ? 1 : hover === i ? 0.6 : 0; g.cur += (g.to - g.cur) * Math.min(1, dt * 6); brainMat.uniforms.uGlow.value[i] = g.cur; }
+  brainMat.uniforms.uFocus.value += ((sel >= 0 ? 1 : 0) - brainMat.uniforms.uFocus.value) * Math.min(1, dt * 4);
+  brainMat.uniforms.uTime.value = time; cone.material.uniforms.uTime.value = time;
+  brain.position.y = Math.sin(time * 0.5) * 0.02;                       // the hologram floats a little
+  rings.forEach((r, i) => { const a = (i % 2 ? -1 : 1) * time * (0.08 + i * 0.03); if (r.isGroup) r.rotation.y = a; else r.rotation.z = a; });
+  dust.rotation.y = time * 0.02;
+  tickTurn(dt); tickPackets(dt);
+  for (const n of Object.values(NODES)) {
+    n.flash = Math.max(0, n.flash - dt * 1.2); const pulse = 1 + 0.04 * Math.sin(time * 1.5 + n.pos.x * 9), hl = sel >= 0 && (n.reg === sel || (sel === 1 && n.id === 'orq')) ? 1.25 : 1;
+    n.halo.scale.setScalar(n.base * 1.5 * pulse * hl * (1 + 0.45 * n.flash)); n.halo.material.opacity = Math.min(0.9, 0.4 + 0.45 * n.flash);
+    n.core.scale.setScalar(n.base * 0.45 * (1 + 0.5 * n.flash));
+  }
+  updateLabels(); perfTick(() => composer.setSize(innerWidth, innerHeight));
+  composer.render();
+  requestAnimationFrame(loop);
+}
+loop();
+window.__cerebro = { camera, controls, composer, renderer, openPart, closePanel, REG, NODES, send };      // for tests from the console
+// the viewer can open a part directly: cerebro.html#memoria
+const fromHash = REG.findIndex(r => '#' + r.id === location.hash); if (fromHash >= 0) setTimeout(() => openPart(fromHash), 400);
+</script>
+</body></html>
